@@ -59,7 +59,9 @@ export const caspAuthorizationRules: Rule[] = [
         "- dépositaire central de titres : conservation ;\n" +
         "- entreprise d'investissement : les services équivalents à son agrément ;\n" +
         "- établissement de monnaie électronique : conservation et transfert de ses propres jetons de monnaie électronique ;\n" +
-        "- société de gestion d'organismes de placement collectif en valeurs mobilières (OPCVM) ou gestionnaire de fonds d'investissement alternatifs (FIA) : réception-transmission d'ordres, conseil, gestion de portefeuille.",
+        "- société de gestion d'organismes de placement collectif en valeurs mobilières (OPCVM) ou gestionnaire de fonds d'investissement alternatifs (FIA) : réception-transmission d'ordres, conseil, gestion de portefeuille ;\n" +
+        "- opérateur de marché : exploitation d'une plateforme de négociation.\n" +
+        "Vérifier que le service envisagé entre dans ce périmètre.",
     },
   },
   {

@@ -11,7 +11,7 @@ export const marketAbuseRules: Rule[] = [
     id: "market-abuse-not-applicable",
     area: "market_abuse",
     title: "Régime d'abus de marché non applicable",
-    articleRef: "Art. 88 (approximatif)",
+    articleRef: "Art. 86 (approximatif)",
     when: { field: "marketAbuse.tokenAdmittedToTradingPlatform", op: "eq", value: false },
     result: {
       verdict: "not_applicable",
@@ -25,7 +25,7 @@ export const marketAbuseRules: Rule[] = [
     id: "market-abuse-scope",
     area: "market_abuse",
     title: "Régime d'abus de marché applicable",
-    articleRef: "Art. 88 (approximatif)",
+    articleRef: "Art. 86 (approximatif)",
     when: { field: "marketAbuse.tokenAdmittedToTradingPlatform", op: "eq", value: true },
     result: {
       verdict: "applicable",

@@ -240,6 +240,24 @@ describe("evaluateQuestionnaire — CASP authorization", () => {
     expect(notifiedIds).not.toContain("casp-authorization-required");
   });
 
+  it("lists the art. 60 notification scope, market operator included", () => {
+    const results = evaluateQuestionnaire(
+      withAnswers({ role: { isCASP: true }, casp: { isAlreadyAuthorisedEntity: true } })
+    );
+    const rule = results.find((r) => r.ruleId === "casp-simplified-notification");
+    expect(rule, "casp-simplified-notification").toBeDefined();
+    expect(rule!.explanation).toBe(
+      "Une entité déjà agréée au titre d'un autre texte européen peut fournir des services sur crypto-actifs après simple notification, mais seulement dans un périmètre limité (art. 60 §1 à §6) :\n" +
+        "- établissement de crédit : tous les services ;\n" +
+        "- dépositaire central de titres : conservation ;\n" +
+        "- entreprise d'investissement : les services équivalents à son agrément ;\n" +
+        "- établissement de monnaie électronique : conservation et transfert de ses propres jetons de monnaie électronique ;\n" +
+        "- société de gestion d'organismes de placement collectif en valeurs mobilières (OPCVM) ou gestionnaire de fonds d'investissement alternatifs (FIA) : réception-transmission d'ordres, conseil, gestion de portefeuille ;\n" +
+        "- opérateur de marché : exploitation d'une plateforme de négociation.\n" +
+        "Vérifier que le service envisagé entre dans ce périmètre."
+    );
+  });
+
   it("adds a service-specific rule per service actually provided", () => {
     const answers = withAnswers({ role: { isCASP: true }, casp: { providesCustody: true } });
     expect(ruleIds(answers)).toContain("casp-custody");
@@ -316,5 +334,46 @@ describe("evaluateQuestionnaire — market abuse", () => {
 
     const notIssuer = withAnswers({ marketAbuse: { tokenAdmittedToTradingPlatform: true } });
     expect(ruleIds(notIssuer)).not.toContain("market-abuse-issuer-disclosure");
+  });
+});
+
+describe("evaluateQuestionnaire — article references", () => {
+  it("cites the corrected MiCA articles", () => {
+    const cases: Array<[string, QuestionnaireAnswers, string]> = [
+      [
+        "classification-excluded-nft",
+        withAnswers({ token: { isNFTUnique: true, isFinancialInstrument: false } }),
+        "Art. 2§3 (approximatif)",
+      ],
+      [
+        "issuer-free-of-charge-exemption",
+        withAnswers({
+          role: { isIssuer: true },
+          token: { isFreeOfCharge: true, referencesSingleFiatCurrency: false, referencesMultipleAssetsOrBasket: false },
+        }),
+        "Art. 4§3 a) (approximatif)",
+      ],
+      [
+        "market-abuse-scope",
+        withAnswers({ marketAbuse: { tokenAdmittedToTradingPlatform: true } }),
+        "Art. 86 (approximatif)",
+      ],
+      [
+        "market-abuse-not-applicable",
+        withAnswers({ marketAbuse: { tokenAdmittedToTradingPlatform: false } }),
+        "Art. 86 (approximatif)",
+      ],
+      [
+        // garde-fou : l'art. 88 reste la publication d'informations privilégiées
+        "market-abuse-issuer-disclosure",
+        withAnswers({ role: { isIssuer: true }, marketAbuse: { tokenAdmittedToTradingPlatform: true } }),
+        "Art. 88 (approximatif)",
+      ],
+    ];
+    for (const [ruleId, answers, articleRef] of cases) {
+      const rule = evaluateQuestionnaire(answers).find((r) => r.ruleId === ruleId);
+      expect(rule, ruleId).toBeDefined();
+      expect(rule!.articleRef).toBe(articleRef);
+    }
   });
 });

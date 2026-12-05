@@ -83,7 +83,7 @@ export const issuerObligationsRules: Rule[] = [
     id: "issuer-free-of-charge-exemption",
     area: "issuer_obligations",
     title: "Dispense de livre blanc : offre gratuite",
-    articleRef: "Art. 4§1 (approximatif)",
+    articleRef: "Art. 4§3 a) (approximatif)",
     when: {
       all: [
         { field: "role.isIssuer", op: "eq", value: true },
