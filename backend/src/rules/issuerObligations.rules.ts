@@ -225,30 +225,30 @@ export const issuerObligationsRules: Rule[] = [
     id: "issuer-significant-token",
     area: "issuer_obligations",
     title: "Jeton potentiellement « significatif »",
-    articleRef: "Art. 43, 56 (approximatif, seuils simplifiés)",
+    articleRef: "Art. 43, 56 (approximatif)",
     when: {
       all: [
         { field: "role.isIssuer", op: "eq", value: true },
         { any: [{ field: "derived.isART", op: "eq", value: true }, { field: "derived.isEMT", op: "eq", value: true }] },
         {
           any: [
-            { field: "token.numberOfHolders", op: "gte", value: 2_000_000 },
-            { field: "token.averageOutstandingValueEUR", op: "gte", value: 1_000_000_000 },
-            { field: "token.numberOfTransactionsPerDay", op: "gte", value: 2_500_000 },
+            { field: "token.numberOfHolders", op: "gt", value: 10_000_000 },
+            { field: "token.averageOutstandingValueEUR", op: "gt", value: 5_000_000_000 },
+            { field: "token.numberOfTransactionsPerDay", op: "gt", value: 2_500_000 },
           ],
         },
       ],
     },
     result: {
       verdict: "warning",
-      label: "Seuils indicatifs de jeton « significatif » atteints",
+      label: "Un critère chiffré de jeton « significatif » est dépassé",
       obligations: [
         "Supervision directe potentielle de l'ABE plutôt que de l'autorité nationale",
         "Exigences de fonds propres renforcées",
         "Plan de continuité d'activité et limites d'usage comme moyen d'échange à grande échelle",
       ],
       explanation:
-        "Les seuils réels de désignation « significatif » (art. 43 pour les ART, 56 pour les EMT) reposent sur des critères précisés par l'ABE/l'ESMA. Les seuils utilisés ici (porteurs, encours, transactions/jour) sont des ordres de grandeur pédagogiques, pas les critères réglementaires exacts.",
+        "Au moins un critère chiffré de l'art. 43§1 est dépassé (plus de 10 millions de détenteurs, plus de 5 milliards d'euros de valeur, ou plus de 2,5 millions de transactions par jour). L'ABE ne classe toutefois un jeton comme « significatif » que si au moins 3 des 7 critères de l'art. 43§1 sont remplis (art. 43§2 ; art. 56§1 pour les jetons de monnaie électronique). Le questionnaire ne mesure que le nombre de détenteurs, la valeur et le nombre de transactions par jour : la valeur des transactions (500 millions d'euros par jour) et les critères d à g ne sont pas posés.",
     },
   },
 ];

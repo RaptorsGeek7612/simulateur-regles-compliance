@@ -171,12 +171,56 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
     expect(ruleIds(art)).toContain("issuer-reserve-of-assets");
   });
 
-  it("flags a 'significant token' once any simplified threshold is crossed", () => {
+  it("does not flag a 'significant token' below the art. 43§1 thresholds", () => {
     const answers = withAnswers({
       role: { isIssuer: true },
       token: { referencesSingleFiatCurrency: true, numberOfHolders: 3_000_000 },
     });
-    expect(ruleIds(answers)).toContain("issuer-significant-token");
+    expect(ruleIds(answers)).not.toContain("issuer-significant-token");
+  });
+
+  it("flags a 'significant token' when one art. 43§1 quantitative criterion is exceeded", () => {
+    const cases = [
+      { numberOfHolders: 10_000_001 },
+      { averageOutstandingValueEUR: 5_000_000_001 },
+      { numberOfTransactionsPerDay: 2_500_001 },
+    ];
+    for (const token of cases) {
+      const answers = withAnswers({
+        role: { isIssuer: true },
+        token: { referencesSingleFiatCurrency: true, ...token },
+      });
+      expect(ruleIds(answers)).toContain("issuer-significant-token");
+    }
+  });
+
+  it("does not flag a 'significant token' exactly at the thresholds (strictly greater than)", () => {
+    const cases = [
+      { numberOfHolders: 10_000_000 },
+      { averageOutstandingValueEUR: 5_000_000_000 },
+      { numberOfTransactionsPerDay: 2_500_000 },
+    ];
+    for (const token of cases) {
+      const answers = withAnswers({
+        role: { isIssuer: true },
+        token: { referencesSingleFiatCurrency: true, ...token },
+      });
+      expect(ruleIds(answers)).not.toContain("issuer-significant-token");
+    }
+  });
+
+  it("explains the 3-of-7 rule for significant tokens", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { referencesSingleFiatCurrency: true, numberOfHolders: 10_000_001 },
+    });
+    const rule = evaluateQuestionnaire(answers).find((r) => r.ruleId === "issuer-significant-token");
+    expect(rule).toBeDefined();
+    expect(rule?.articleRef).toBe("Art. 43, 56 (approximatif)");
+    expect(rule?.label).toBe("Un critère chiffré de jeton « significatif » est dépassé");
+    expect(rule?.explanation).toBe(
+      "Au moins un critère chiffré de l'art. 43§1 est dépassé (plus de 10 millions de détenteurs, plus de 5 milliards d'euros de valeur, ou plus de 2,5 millions de transactions par jour). L'ABE ne classe toutefois un jeton comme « significatif » que si au moins 3 des 7 critères de l'art. 43§1 sont remplis (art. 43§2 ; art. 56§1 pour les jetons de monnaie électronique). Le questionnaire ne mesure que le nombre de détenteurs, la valeur et le nombre de transactions par jour : la valeur des transactions (500 millions d'euros par jour) et les critères d à g ne sont pas posés."
+    );
   });
 
   it("does not apply any issuer obligation to a non-issuer", () => {
