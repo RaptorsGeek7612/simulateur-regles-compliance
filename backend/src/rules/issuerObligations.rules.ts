@@ -5,9 +5,11 @@ import type { Rule } from "../engine/types.js";
  * (voir disclaimer du README) — l'art. 16 MiCA prévoit deux voies de dispense
  * alternatives (valeur moyenne en circulation ≤ 5 000 000 € sur 12 mois, OU
  * offre/détention réservée aux investisseurs qualifiés), seule la première voie (valeur moyenne en circulation) est testée ici.
- * (Les seuils "<150 personnes par État membre" / "ticket ≥ 100 000 €" qui
- * figuraient précédemment ici appartiennent au règlement Prospectus (UE)
- * 2017/1129, pas à MiCA — corrigé après vérification, voir CONTRIBUTING.md.)
+ * MiCA prévoit aussi des dispenses de livre blanc pour une offre à moins de
+ * 150 personnes par État membre (art. 4§2 a) et pour une offre réservée aux
+ * investisseurs qualifiés (art. 4§2 c) ; le questionnaire ne les pose pas
+ * encore. Le « ticket ≥ 100 000 € » relève du règlement Prospectus (UE)
+ * 2017/1129, pas de MiCA.
  */
 export const issuerObligationsRules: Rule[] = [
   {
