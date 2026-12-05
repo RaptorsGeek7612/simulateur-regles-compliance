@@ -29,7 +29,7 @@ export interface QuestionnaireAnswers {
     offerValueEUR12m: number;
     issuerIsCreditInstitution: boolean;
     issuerIsEMoneyInstitution: boolean;
-    /** Valeur moyenne en circulation, en euros — sert aux seuils "significatif". */
+    /** Valeur moyenne en circulation, en euros — sert à la dispense d'agrément ART (art. 16§2 a) et aux seuils "significatif". */
     averageOutstandingValueEUR: number;
     numberOfHolders: number;
     numberOfTransactionsPerDay: number;

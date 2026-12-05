@@ -4,8 +4,7 @@ import type { Rule } from "../engine/types.js";
  * Obligations d'émetteur. Seuils chiffrés simplifiés à des fins pédagogiques
  * (voir disclaimer du README) — l'art. 16 MiCA prévoit deux voies de dispense
  * alternatives (valeur moyenne en circulation ≤ 5 000 000 € sur 12 mois, OU
- * offre/détention réservée aux investisseurs qualifiés), fusionnées ici en un
- * seuil de valeur unique pour rester lisibles dans un questionnaire court.
+ * offre/détention réservée aux investisseurs qualifiés), seule la première voie (valeur moyenne en circulation) est testée ici.
  * (Les seuils "<150 personnes par État membre" / "ticket ≥ 100 000 €" qui
  * figuraient précédemment ici appartiennent au règlement Prospectus (UE)
  * 2017/1129, pas à MiCA — corrigé après vérification, voir CONTRIBUTING.md.)
@@ -109,7 +108,7 @@ export const issuerObligationsRules: Rule[] = [
       all: [
         { field: "role.isIssuer", op: "eq", value: true },
         { field: "derived.isART", op: "eq", value: true },
-        { field: "token.offerValueEUR12m", op: "gte", value: 5_000_000 },
+        { field: "token.averageOutstandingValueEUR", op: "gte", value: 5_000_000 },
       ],
     },
     result: {
@@ -121,7 +120,7 @@ export const issuerObligationsRules: Rule[] = [
         "Désigner un établissement de crédit ou une EME dépositaire de la réserve d'actifs",
       ],
       explanation:
-        "Au-dessus du seuil simplifié de 5 000 000 € sur 12 mois, un ART ne bénéficie plus de la dispense d'agrément de l'art. 16§2(a). La seconde voie de dispense (art. 16§2(b) : offre et détention réservées aux investisseurs qualifiés) reste théoriquement ouverte indépendamment de ce seuil, ce questionnaire ne la distingue pas, à vérifier au cas par cas.",
+        "Au-dessus de 5 000 000 € de valeur moyenne en circulation sur 12 mois, un ART ne bénéficie plus de la dispense d'agrément de l'art. 16§2 a). La seconde voie de dispense (art. 16§2 b : offre et détention réservées aux investisseurs qualifiés) reste ouverte indépendamment de ce seuil ; ce questionnaire ne la distingue pas, à vérifier au cas par cas.",
     },
   },
   {
@@ -133,7 +132,7 @@ export const issuerObligationsRules: Rule[] = [
       all: [
         { field: "role.isIssuer", op: "eq", value: true },
         { field: "derived.isART", op: "eq", value: true },
-        { field: "token.offerValueEUR12m", op: "lt", value: 5_000_000 },
+        { field: "token.averageOutstandingValueEUR", op: "lt", value: 5_000_000 },
       ],
     },
     result: {
@@ -141,10 +140,10 @@ export const issuerObligationsRules: Rule[] = [
       label: "Dispense d'agrément ART possible, à vérifier au cas par cas",
       obligations: [
         "Un livre blanc reste requis même en cas de dispense d'agrément",
-        "Vérifier laquelle des deux voies de dispense de l'art. 16§2 s'applique réellement (seuil de 5 000 000 € OU offre/détention réservée aux investisseurs qualifiés) : ce questionnaire ne teste que la première",
+        "Vérifier laquelle des deux voies de dispense de l'art. 16§2 s'applique réellement (valeur moyenne en circulation ≤ 5 000 000 € OU offre/détention réservée aux investisseurs qualifiés) : ce questionnaire ne teste que la première",
       ],
       explanation:
-        "Sous le seuil simplifié de 5 000 000 €, une dispense d'agrément est envisageable mais dépend de critères qualitatifs que ce questionnaire ne détaille pas entièrement.",
+        "Sous 5 000 000 € de valeur moyenne en circulation sur 12 mois (art. 16§2 a), une dispense d'agrément est envisageable. Un livre blanc reste requis. La valeur de l'offre n'entre pas dans ce calcul.",
     },
   },
   {

@@ -48,7 +48,7 @@ export const tokenFieldMeta: Record<string, FieldMeta> = {
   },
   averageOutstandingValueEUR: {
     label: "Valeur moyenne en circulation (EUR)",
-    help: "Sert aux seuils de « jeton significatif ».",
+    help: "Sert à la dispense d'agrément ART (art. 16§2 a) et aux seuils de jeton significatif.",
   },
   numberOfHolders: {
     label: "Nombre de porteurs",

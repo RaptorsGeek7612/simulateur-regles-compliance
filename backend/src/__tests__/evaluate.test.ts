@@ -110,20 +110,44 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
     expect(ruleIds(answers)).toContain("issuer-free-of-charge-exemption");
   });
 
-  it("requires ART authorization above the 5M€ threshold, and flags a possible exemption below it", () => {
+  it("requires ART authorization above the 5M€ average outstanding value threshold, and flags a possible exemption below it", () => {
     const above = withAnswers({
       role: { isIssuer: true },
-      token: { referencesMultipleAssetsOrBasket: true, offerValueEUR12m: 6_000_000 },
+      token: { referencesMultipleAssetsOrBasket: true, averageOutstandingValueEUR: 6_000_000, offerValueEUR12m: 0 },
     });
     expect(ruleIds(above)).toContain("issuer-authorization-art");
 
     const below = withAnswers({
       role: { isIssuer: true },
-      token: { referencesMultipleAssetsOrBasket: true, offerValueEUR12m: 1_000_000 },
+      token: { referencesMultipleAssetsOrBasket: true, averageOutstandingValueEUR: 1_000_000, offerValueEUR12m: 0 },
     });
     const belowIds = ruleIds(below);
     expect(belowIds).toContain("issuer-authorization-art-exempt");
     expect(belowIds).not.toContain("issuer-authorization-art");
+  });
+
+  it("ignores the offer value for the ART authorization exemption (art. 16§2 a)", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: {
+        referencesMultipleAssetsOrBasket: true,
+        averageOutstandingValueEUR: 1_000_000,
+        offerValueEUR12m: 10_000_000,
+      },
+    });
+    const ids = ruleIds(answers);
+    expect(ids).toContain("issuer-authorization-art-exempt");
+    expect(ids).not.toContain("issuer-authorization-art");
+  });
+
+  it("cites art. 16§2 a) in the ART authorization explanation", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { referencesMultipleAssetsOrBasket: true, averageOutstandingValueEUR: 6_000_000 },
+    });
+    const rule = evaluateQuestionnaire(answers).find((r) => r.ruleId === "issuer-authorization-art");
+    expect(rule).toBeDefined();
+    expect(rule?.explanation).toContain("valeur moyenne en circulation");
   });
 
   it("flags a missing EMT-eligible entity status, and clears it for a credit institution", () => {
