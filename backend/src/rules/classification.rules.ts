@@ -32,7 +32,7 @@ export const classificationRules: Rule[] = [
     id: "classification-excluded-nft",
     area: "classification",
     title: "NFT unique et non fongible : hors champ MiCA",
-    articleRef: "Considérant 11 (approximatif)",
+    articleRef: "Art. 2§3 (approximatif)",
     when: {
       all: [
         { field: "token.isNFTUnique", op: "eq", value: true },
