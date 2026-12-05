@@ -3,11 +3,13 @@ import type { Rule } from "../engine/types.js";
 /**
  * Agrément et obligations des prestataires de services sur crypto-actifs
  * (CASP — Titre V). Seuils de fonds propres minimaux simplifiés depuis
- * l'Annexe IV MiCA à des fins pédagogiques (voir README). Les trois paliers
- * (50 000 € / 125 000 € / 150 000 €) existent bien dans l'Annexe IV, mais la
- * répartition exacte de chacun des 10 services CASP entre les trois paliers
- * n'a pas été vérifiée service par service ici — à confirmer contre le texte
- * avant toute décision réelle, en particulier pour le service d'échange.
+ * l'Annexe IV MiCA à des fins pédagogiques (seuils pédagogiques, voir README).
+ * La répartition par classe a été vérifiée le 05/12/2026 sur l'annexe IV
+ * (Interactive Single Rulebook de l'ESMA) :
+ * - classe 1 = 50 000 € : exécution, placement, transfert,
+ *   réception-transmission, conseil, gestion de portefeuille ;
+ * - classe 2 = 125 000 € : classe 1, plus conservation et échange ;
+ * - classe 3 = 150 000 € : classe 2, plus plateforme de négociation.
  */
 export const caspAuthorizationRules: Rule[] = [
   {
@@ -52,7 +54,12 @@ export const caspAuthorizationRules: Rule[] = [
         "Pas de nouvel agrément CASP complet requis",
       ],
       explanation:
-        "Un établissement de crédit, une EME, une entreprise d'investissement ou un gestionnaire déjà agréé au titre d'un autre texte européen bénéficie d'une procédure de notification allégée plutôt que d'un agrément CASP complet.",
+        "Une entité déjà agréée au titre d'un autre texte européen peut fournir des services sur crypto-actifs après simple notification, mais seulement dans un périmètre limité (art. 60 §1 à §6) :\n" +
+        "- établissement de crédit : tous les services ;\n" +
+        "- dépositaire central de titres : conservation ;\n" +
+        "- entreprise d'investissement : les services équivalents à son agrément ;\n" +
+        "- établissement de monnaie électronique : conservation et transfert de ses propres jetons de monnaie électronique ;\n" +
+        "- société de gestion d'organismes de placement collectif en valeurs mobilières (OPCVM) ou gestionnaire de fonds d'investissement alternatifs (FIA) : réception-transmission d'ordres, conseil, gestion de portefeuille.",
     },
   },
   {
@@ -65,7 +72,7 @@ export const caspAuthorizationRules: Rule[] = [
       verdict: "applicable",
       label: "Conservation et administration de crypto-actifs pour compte de tiers",
       obligations: [
-        "Fonds propres minimaux indicatifs : 150 000 €",
+        "Fonds propres minimaux indicatifs : 125 000 €",
         "Tenir un registre de position par client, restituable à tout moment",
         "Politique de conservation ségréguée des clés / actifs clients",
       ],
@@ -77,7 +84,7 @@ export const caspAuthorizationRules: Rule[] = [
     id: "casp-exchange",
     area: "casp_authorization",
     title: "Service d'échange",
-    articleRef: "Art. 76-77, Annexe IV (approximatif)",
+    articleRef: "Art. 77, Annexe IV (approximatif)",
     when: {
       any: [
         { field: "casp.providesExchangeForFunds", op: "eq", value: true },
@@ -88,7 +95,7 @@ export const caspAuthorizationRules: Rule[] = [
       verdict: "applicable",
       label: "Échange de crypto-actifs contre fonds ou contre d'autres crypto-actifs",
       obligations: [
-        "Fonds propres minimaux indicatifs : 50 000 €",
+        "Fonds propres minimaux indicatifs : 125 000 €",
         "Publier une politique commerciale non discriminatoire et les prix pratiqués",
         "Exécuter les ordres clients au meilleur prix disponible dans les conditions annoncées",
       ],
@@ -100,7 +107,7 @@ export const caspAuthorizationRules: Rule[] = [
     id: "casp-trading-platform",
     area: "casp_authorization",
     title: "Exploitation d'une plateforme de négociation",
-    articleRef: "Art. 78-81, Annexe IV (approximatif)",
+    articleRef: "Art. 76, Annexe IV (approximatif)",
     when: { field: "casp.operatesTradingPlatform", op: "eq", value: true },
     result: {
       verdict: "applicable",
@@ -118,7 +125,7 @@ export const caspAuthorizationRules: Rule[] = [
     id: "casp-execution-placing",
     area: "casp_authorization",
     title: "Exécution d'ordres / placement",
-    articleRef: "Art. 78, 83, Annexe IV (approximatif)",
+    articleRef: "Art. 78, 79, 80, 82, Annexe IV (approximatif)",
     when: {
       any: [
         { field: "casp.providesExecutionOfOrders", op: "eq", value: true },
@@ -142,7 +149,7 @@ export const caspAuthorizationRules: Rule[] = [
     id: "casp-advice-portfolio",
     area: "casp_authorization",
     title: "Conseil / gestion de portefeuille",
-    articleRef: "Art. 81-82, Annexe IV (approximatif)",
+    articleRef: "Art. 81, Annexe IV (approximatif)",
     when: {
       any: [
         { field: "casp.providesAdvice", op: "eq", value: true },
@@ -153,7 +160,7 @@ export const caspAuthorizationRules: Rule[] = [
       verdict: "applicable",
       label: "Conseil en crypto-actifs ou gestion de portefeuille",
       obligations: [
-        "Fonds propres minimaux indicatifs : 125 000 €",
+        "Fonds propres minimaux indicatifs : 50 000 €",
         "Évaluer l'adéquation du service au profil du client (connaissances, objectifs, capacité de perte)",
         "Personnel disposant des connaissances et compétences nécessaires",
       ],
