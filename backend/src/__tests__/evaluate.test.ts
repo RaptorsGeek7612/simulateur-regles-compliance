@@ -178,6 +178,41 @@ describe("evaluateQuestionnaire — CASP authorization", () => {
     expect(ruleIds(answers)).not.toContain("casp-exchange");
   });
 
+  it("applies Annex IV minimum capital per service class", () => {
+    const cases: Array<[string, string, string]> = [
+      ["providesCustody", "casp-custody", "125 000 €"],
+      ["providesExchangeForFunds", "casp-exchange", "125 000 €"],
+      ["providesAdvice", "casp-advice-portfolio", "50 000 €"],
+      ["operatesTradingPlatform", "casp-trading-platform", "150 000 €"],
+      ["providesExecutionOfOrders", "casp-execution-placing", "50 000 €"],
+    ];
+    for (const [service, ruleId, amount] of cases) {
+      const results = evaluateQuestionnaire(
+        withAnswers({ role: { isCASP: true }, casp: { [service]: true } })
+      );
+      const rule = results.find((r) => r.ruleId === ruleId);
+      expect(rule, ruleId).toBeDefined();
+      expect(rule!.obligations[0]).toBe(`Fonds propres minimaux indicatifs : ${amount}`);
+    }
+  });
+
+  it("cites the right MiCA articles for CASP services", () => {
+    const cases: Array<[string, string, string]> = [
+      ["providesExchangeForFunds", "casp-exchange", "Art. 77, Annexe IV (approximatif)"],
+      ["operatesTradingPlatform", "casp-trading-platform", "Art. 76, Annexe IV (approximatif)"],
+      ["providesExecutionOfOrders", "casp-execution-placing", "Art. 78, 79, 80, 82, Annexe IV (approximatif)"],
+      ["providesAdvice", "casp-advice-portfolio", "Art. 81, Annexe IV (approximatif)"],
+    ];
+    for (const [service, ruleId, articleRef] of cases) {
+      const results = evaluateQuestionnaire(
+        withAnswers({ role: { isCASP: true }, casp: { [service]: true } })
+      );
+      const rule = results.find((r) => r.ruleId === ruleId);
+      expect(rule, ruleId).toBeDefined();
+      expect(rule!.articleRef).toBe(articleRef);
+    }
+  });
+
   it("applies general CASP conduct duties to any CASP, independent of services", () => {
     expect(ruleIds(withAnswers({ role: { isCASP: true } }))).toContain("casp-general-conduct");
   });
