@@ -75,6 +75,6 @@ export const caspFieldMeta: Record<string, FieldMeta> = {
   operatesTradingPlatform: { label: "Exploitation d'une plateforme de négociation" },
   isAlreadyAuthorisedEntity: {
     label: "Déjà agréé (établissement de crédit / monnaie électronique / entreprise d'investissement)",
-    help: "Régime allégé de notification plutôt que d'agrément complet (art. 60-61).",
+    help: "Régime allégé de notification plutôt que d'agrément complet (art. 60).",
   },
 };

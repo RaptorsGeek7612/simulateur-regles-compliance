@@ -11,7 +11,7 @@ export interface QuestionnaireAnswers {
   token: {
     /** Instrument financier au sens MiFID II : hors périmètre MiCA (art. 2§4). */
     isFinancialInstrument: boolean;
-    /** Unique et non fongible (NFT au sens strict) : en principe hors périmètre (considérant 11). */
+    /** Unique et non fongible (NFT au sens strict) : en principe hors périmètre (art. 2§3). */
     isNFTUnique: boolean;
     /** Référence une seule monnaie fiat officielle → candidat jeton de monnaie électronique (EMT). */
     referencesSingleFiatCurrency: boolean;
@@ -47,11 +47,11 @@ export interface QuestionnaireAnswers {
     providesPortfolioManagement: boolean;
     providesTransferService: boolean;
     operatesTradingPlatform: boolean;
-    /** Établissement de crédit / de monnaie électronique / entreprise d'investissement déjà agréé (art. 60-61). */
+    /** Établissement de crédit / de monnaie électronique / entreprise d'investissement déjà agréé (art. 60). */
     isAlreadyAuthorisedEntity: boolean;
   };
   marketAbuse: {
-    /** Le titre VI ne s'applique qu'aux crypto-actifs admis à la négociation sur une plateforme. */
+    /** Le titre VI s'applique aux crypto-actifs admis à la négociation ou ayant fait l'objet d'une demande d'admission (art. 86§1) ; le questionnaire ne pose que le cas « admis ». */
     tokenAdmittedToTradingPlatform: boolean;
   };
 }

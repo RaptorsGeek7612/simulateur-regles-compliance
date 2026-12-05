@@ -2,8 +2,8 @@ import type { Rule } from "../engine/types.js";
 
 /**
  * Agrément et obligations des prestataires de services sur crypto-actifs
- * (CASP — Titre V). Seuils de fonds propres minimaux simplifiés depuis
- * l'Annexe IV MiCA à des fins pédagogiques (seuils pédagogiques, voir README).
+ * (CASP — Titre V). Seuils de fonds propres minimaux tirés de
+ * l'Annexe IV MiCA (seuils pédagogiques, voir README).
  * La répartition par classe a été vérifiée le 05/12/2026 sur l'annexe IV
  * (Interactive Single Rulebook de l'ESMA) :
  * - classe 1 = 50 000 € : exécution, placement, transfert,

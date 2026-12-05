@@ -1085,6 +1085,7 @@ code {
   color: var(--text-secondary);
   font-size: 0.9rem;
   margin: 0 0 10px;
+  white-space: pre-line;
 }
 
 .rule-result__obligations {
