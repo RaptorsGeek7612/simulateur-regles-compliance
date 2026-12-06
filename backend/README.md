@@ -51,6 +51,7 @@ Toutes les routes répondent en JSON. Une erreur de validation renvoie `400` ave
 ### Volet MiCA (`/api/mica`)
 
 - **`GET /questionnaire-template`** — renvoie un questionnaire vide (`QuestionnaireAnswers`, toutes les valeurs à `false`/`0`), à utiliser comme état initial d'un formulaire.
+- **Jeton utilitaire** : l'exclusion du titre II repose sur l'art. 4§3 c) (bien ou service qui existe déjà, champ `utilityGoodOrServiceOperational`) et tombe en cas d'admission à la négociation (art. 4§4) ; les cas de l'art. 4§3 b) et d) ne sont pas posés par le questionnaire.
 - **`GET /module-map`** — renvoie `MODULE_OBLIGATION_MAP` : la liste des liens `{ moduleName, ruleIds, note }` entre modules on-chain et règles MiCA.
 - **`POST /evaluate`** — body : un `QuestionnaireAnswers` complet (voir `src/engine/questionnaire.ts` pour la forme exacte : `role`, `token`, `casp`, `marketAbuse`). Réponse : `{ "results": RuleResult[] }`, une entrée par règle qui matche (plusieurs règles d'une même zone — `classification`, `issuer_obligations`, `casp_authorization`, `market_abuse` — peuvent s'appliquer en parallèle).
 

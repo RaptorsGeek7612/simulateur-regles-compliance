@@ -24,6 +24,7 @@ export interface QuestionnaireAnswers {
     referencesMultipleAssetsOrBasket: boolean;
     grantsClaimOnIssuer: boolean;
     isUtilityToken: boolean;
+    utilityGoodOrServiceOperational: boolean;
     utilityUsableOnlyOnIssuerPlatform: boolean;
     isOfferedToPublic: boolean;
     isAdmittedToTradingPlatform: boolean;
@@ -82,6 +83,7 @@ export const DEFAULT_QUESTIONNAIRE: QuestionnaireAnswers = {
     referencesMultipleAssetsOrBasket: false,
     grantsClaimOnIssuer: false,
     isUtilityToken: false,
+    utilityGoodOrServiceOperational: false,
     utilityUsableOnlyOnIssuerPlatform: false,
     isOfferedToPublic: false,
     isAdmittedToTradingPlatform: false,

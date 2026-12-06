@@ -27,9 +27,13 @@ export const tokenFieldMeta: Record<string, FieldMeta> = {
   isUtilityToken: {
     label: "Jeton utilitaire (donne accès à un bien ou service)",
   },
+  utilityGoodOrServiceOperational: {
+    label: "Le bien ou service existe déjà (ou est déjà opérationnel)",
+    help: "Condition de l'exclusion du titre II pour un jeton utilitaire (art. 4§3 c). Elle tombe si le jeton est admis à la négociation (art. 4§4).",
+  },
   utilityUsableOnlyOnIssuerPlatform: {
     label: "Utilisable uniquement sur la plateforme/l'écosystème de l'émetteur",
-    help: "Condition de l'exemption partielle de livre blanc (art. 4§3).",
+    help: "Information seulement : cette réponse n'entre plus dans la classification (l'art. 4§3 c ne pose pas cette condition ; la restriction à l'écosystème relève de l'art. 4§3 b et d, non posés par le questionnaire).",
   },
   isOfferedToPublic: {
     label: "Offert au public",

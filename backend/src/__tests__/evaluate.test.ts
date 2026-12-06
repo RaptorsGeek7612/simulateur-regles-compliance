@@ -50,9 +50,9 @@ describe("deriveClassification", () => {
     expect(both.isART).toBe(false);
   });
 
-  it("classifies as utility-exempt only when restricted to the issuer's own platform", () => {
+  it("classifies as utility-exempt only when the good or service already exists (art. 4§3 c)", () => {
     const exempt = deriveClassification(
-      withAnswers({ token: { isUtilityToken: true, utilityUsableOnlyOnIssuerPlatform: true } })
+      withAnswers({ token: { isUtilityToken: true, utilityGoodOrServiceOperational: true } })
     );
     expect(exempt.isUtilityExempt).toBe(true);
     expect(exempt.isOtherCryptoAsset).toBe(false);
@@ -60,6 +60,47 @@ describe("deriveClassification", () => {
     const notExempt = deriveClassification(withAnswers({ token: { isUtilityToken: true } }));
     expect(notExempt.isUtilityExempt).toBe(false);
     expect(notExempt.isOtherCryptoAsset).toBe(true);
+
+    // l'ancien champ ne suffit plus à lui seul
+    const legacyOnly = deriveClassification(
+      withAnswers({ token: { isUtilityToken: true, utilityUsableOnlyOnIssuerPlatform: true } })
+    );
+    expect(legacyOnly.isUtilityExempt).toBe(false);
+    expect(legacyOnly.isOtherCryptoAsset).toBe(true);
+  });
+
+  // U1
+  it("U1: an operational utility token gets the utility rule and not the general Titre II rule", () => {
+    const ids = ruleIds(withAnswers({ token: { isUtilityToken: true, utilityGoodOrServiceOperational: true } }));
+    expect(ids).toContain("classification-utility-exempt");
+    expect(ids).not.toContain("classification-other-crypto-asset");
+  });
+
+  // U2
+  it("U2: the exemption no longer depends on the legacy issuer-platform field", () => {
+    for (const legacy of [true, false]) {
+      const d = deriveClassification(
+        withAnswers({
+          token: {
+            isUtilityToken: true,
+            utilityGoodOrServiceOperational: true,
+            utilityUsableOnlyOnIssuerPlatform: legacy,
+          },
+        })
+      );
+      expect(d).toEqual({ isEMT: false, isART: false, isUtilityExempt: true, isOtherCryptoAsset: false });
+    }
+  });
+
+  // U3
+  it("U3: admission to trading removes the utility exemption (art. 4§4)", () => {
+    const d = deriveClassification(
+      withAnswers({
+        token: { isUtilityToken: true, utilityGoodOrServiceOperational: true, isAdmittedToTradingPlatform: true },
+      })
+    );
+    expect(d.isUtilityExempt).toBe(false);
+    expect(d.isOtherCryptoAsset).toBe(true);
   });
 
   it("falls back to 'other crypto asset' when nothing else matches", () => {
@@ -78,6 +119,37 @@ describe("evaluateQuestionnaire — classification", () => {
   it("returns the EMT rule for a single-fiat-referencing token", () => {
     const ids = ruleIds(withAnswers({ token: { referencesSingleFiatCurrency: true } }));
     expect(ids).toContain("classification-emt");
+  });
+
+  // U4
+  it("U4: the utility-exempt rule carries the exact art. 4§3 c) / 4§4 texts", () => {
+    const rule = evaluateQuestionnaire(
+      withAnswers({ token: { isUtilityToken: true, utilityGoodOrServiceOperational: true } })
+    ).find((r) => r.ruleId === "classification-utility-exempt");
+    expect(rule).toBeDefined();
+    expect(rule!.articleRef).toBe("Art. 4§3 c) (approximatif)");
+    expect(rule!.title).toBe("Jeton utilitaire : titre II non applicable");
+    expect(rule!.label).toBe(
+      "Jeton utilitaire donnant accès à un bien ou service qui existe déjà : titre II non applicable"
+    );
+    expect(rule!.obligations).toEqual([
+      "Aucune obligation du titre II pour cette offre (livre blanc, communications commerciales, obligations de l'art. 14)",
+      "L'exclusion tombe si l'offreur annonce son intention de demander l'admission à la négociation (art. 4§4)",
+    ]);
+    expect(rule!.explanation).toBe(
+      "Le jeton utilitaire donne accès à un bien ou à un service qui existe déjà ou qui est déjà opérationnel : l'art. 4§3 c) écarte tout le titre II pour cette offre, pas seulement le livre blanc. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation ». Si le bien ou le service n'existe pas encore, le jeton n'est pas exclu."
+    );
+  });
+
+  // U5
+  it("U5: the other-crypto-asset explanation mentions the art. 4§3 c) utility exclusion", () => {
+    const rule = evaluateQuestionnaire(withAnswers({})).find(
+      (r) => r.ruleId === "classification-other-crypto-asset"
+    );
+    expect(rule).toBeDefined();
+    expect(rule!.explanation).toBe(
+      "Le jeton ne se référence pas à une monnaie fiat unique, ni à un panier d'actifs, et n'est pas un jeton utilitaire exclu par l'art. 4§3 c) : il relève du régime général du Titre II (offre au public / admission à la négociation de crypto-actifs autres que ART et EMT)."
+    );
   });
 });
 
@@ -108,6 +180,15 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
       token: { isOfferedToPublic: true, isFreeOfCharge: true, offerValueEUR12m: 10_000_000 },
     });
     expect(ruleIds(answers)).toContain("issuer-free-of-charge-exemption");
+  });
+
+  // U6
+  it("U6: the free-of-charge exemption does not apply once the token is admitted to trading", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: true, isAdmittedToTradingPlatform: true },
+    });
+    expect(ruleIds(answers)).not.toContain("issuer-free-of-charge-exemption");
   });
 
   it("requires ART authorization above the 5M€ average outstanding value threshold, and flags a possible exemption below it", () => {

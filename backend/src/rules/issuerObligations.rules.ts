@@ -91,6 +91,7 @@ export const issuerObligationsRules: Rule[] = [
         { field: "role.isIssuer", op: "eq", value: true },
         { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
         { field: "token.isFreeOfCharge", op: "eq", value: true },
+        { field: "token.isAdmittedToTradingPlatform", op: "eq", value: false },
       ],
     },
     result: {

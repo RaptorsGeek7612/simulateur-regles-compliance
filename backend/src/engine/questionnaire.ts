@@ -21,7 +21,13 @@ export interface QuestionnaireAnswers {
     grantsClaimOnIssuer: boolean;
     /** Donne accès à un bien/service (jeton utilitaire). */
     isUtilityToken: boolean;
-    /** Utilisable uniquement sur la plateforme/l'écosystème de l'émetteur. */
+    /** Le bien ou service auquel le jeton donne accès existe déjà ou est déjà opérationnel (art. 4§3 c). */
+    utilityGoodOrServiceOperational: boolean;
+    /**
+     * Ancien champ, conservé pour compatibilité : utilisable uniquement sur la plateforme/l'écosystème de
+     * l'émetteur. N'entre plus dans la dérivation de l'exclusion (art. 4§3 c ne pose pas cette condition) ;
+     * la restriction à l'écosystème de l'émetteur relève de l'art. 4§3 b et d, que le questionnaire ne pose pas.
+     */
     utilityUsableOnlyOnIssuerPlatform: boolean;
     isOfferedToPublic: boolean;
     isAdmittedToTradingPlatform: boolean;
@@ -65,6 +71,7 @@ export const EMPTY_QUESTIONNAIRE: QuestionnaireAnswers = {
     referencesMultipleAssetsOrBasket: false,
     grantsClaimOnIssuer: false,
     isUtilityToken: false,
+    utilityGoodOrServiceOperational: false,
     utilityUsableOnlyOnIssuerPlatform: false,
     isOfferedToPublic: false,
     isAdmittedToTradingPlatform: false,

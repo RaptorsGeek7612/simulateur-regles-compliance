@@ -26,8 +26,15 @@ export function deriveClassification(answers: QuestionnaireAnswers): DerivedClas
 
   const isEMT = !excluded && token.referencesSingleFiatCurrency;
   const isART = !excluded && !isEMT && token.referencesMultipleAssetsOrBasket;
+  // Art. 4§3 c) : jeton utilitaire dont le bien/service existe déjà. L'exclusion tombe dès que l'admission
+  // à la négociation est annoncée (art. 4§4) ; le questionnaire ne pose que le cas « admis ».
   const isUtilityExempt =
-    !excluded && !isEMT && !isART && token.isUtilityToken && token.utilityUsableOnlyOnIssuerPlatform;
+    !excluded &&
+    !isEMT &&
+    !isART &&
+    token.isUtilityToken &&
+    token.utilityGoodOrServiceOperational &&
+    !token.isAdmittedToTradingPlatform;
   const isOtherCryptoAsset = !excluded && !isEMT && !isART && !isUtilityExempt;
 
   return { isEMT, isART, isUtilityExempt, isOtherCryptoAsset };
