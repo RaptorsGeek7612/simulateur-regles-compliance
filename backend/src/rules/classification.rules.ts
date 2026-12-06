@@ -103,6 +103,35 @@ export const classificationRules: Rule[] = [
     },
   },
   {
+    id: "classification-utility-not-yet-operational",
+    area: "classification",
+    title: "Jeton utilitaire : service pas encore opérationnel",
+    articleRef: "Art. 4§6 (approximatif)",
+    when: {
+      all: [
+        { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
+        { field: "token.isUtilityToken", op: "eq", value: true },
+        { field: "token.utilityGoodOrServiceOperational", op: "eq", value: false },
+        {
+          any: [
+            { field: "token.isFreeOfCharge", op: "eq", value: false },
+            { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+          ],
+        },
+      ],
+    },
+    result: {
+      verdict: "warning",
+      label: "Jeton utilitaire donnant accès à un bien ou service qui n'existe pas encore : titre II applicable",
+      obligations: [
+        "Pas d'exclusion au titre de l'art. 4§3 c) : les règles du titre II s'appliquent",
+        "Durée de l'offre au public décrite dans le livre blanc limitée à 12 mois à compter de sa publication (art. 4§6)",
+      ],
+      explanation:
+        "Le jeton utilitaire donne accès à un bien ou à un service qui n'existe pas encore ou qui n'est pas encore opérationnel : il n'est pas exclu par l'art. 4§3 c) et relève du titre II. L'art. 4§6 limite alors la durée de l'offre au public décrite dans le livre blanc à 12 mois à compter de sa publication.",
+    },
+  },
+  {
     id: "classification-other-crypto-asset",
     area: "classification",
     title: "Autre crypto-actif (ni EMT, ni ART)",

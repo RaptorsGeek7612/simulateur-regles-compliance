@@ -58,6 +58,31 @@ export const issuerObligationsRules: Rule[] = [
     },
   },
   {
+    id: "issuer-white-paper-admission-to-trading",
+    area: "issuer_obligations",
+    title: "Livre blanc requis pour l'admission à la négociation",
+    articleRef: "Art. 5 (approximatif)",
+    when: {
+      all: [
+        { field: "role.isIssuer", op: "eq", value: true },
+        { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
+        { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+      ],
+    },
+    result: {
+      verdict: "applicable",
+      label: "Admission à la négociation : livre blanc requis, quelle que soit la valeur de l'offre",
+      obligations: [
+        "Être une personne morale",
+        "Rédiger, notifier et publier un livre blanc sur le crypto-actif",
+        "Rédiger et publier les éventuelles communications commerciales",
+        "Respecter les obligations de l'art. 14",
+      ],
+      explanation:
+        "Pour demander l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT, l'art. 5§1 exige notamment un livre blanc, même pour une offre gratuite ou inférieure à 1 000 000 € : les exclusions des §2 et §3 de l'art. 4 ne jouent plus dans ce cas (art. 4§4). Exceptions possibles : accord écrit confiant ces obligations à l'exploitant de la plate-forme (art. 5§3), ou crypto-actif déjà admis ailleurs dans l'Union avec un livre blanc à jour (art. 5§4).",
+    },
+  },
+  {
     id: "issuer-small-offer-exemption",
     area: "issuer_obligations",
     title: "Dispense de livre blanc : petite offre",
@@ -68,6 +93,7 @@ export const issuerObligationsRules: Rule[] = [
         { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
         { field: "token.isOfferedToPublic", op: "eq", value: true },
         { field: "token.offerValueEUR12m", op: "lt", value: 1_000_000 },
+        { field: "token.isAdmittedToTradingPlatform", op: "eq", value: false },
       ],
     },
     result: {
@@ -84,7 +110,7 @@ export const issuerObligationsRules: Rule[] = [
   {
     id: "issuer-free-of-charge-exemption",
     area: "issuer_obligations",
-    title: "Dispense de livre blanc : offre gratuite",
+    title: "Offre gratuite : titre II non applicable",
     articleRef: "Art. 4§3 a) (approximatif)",
     when: {
       all: [
@@ -96,10 +122,13 @@ export const issuerObligationsRules: Rule[] = [
     },
     result: {
       verdict: "not_applicable",
-      label: "Livre blanc non requis : crypto-actif offert gratuitement",
-      obligations: [],
+      label: "Crypto-actif offert gratuitement : titre II non applicable",
+      obligations: [
+        "Aucune obligation du titre II pour cette offre (livre blanc, communications commerciales, obligations de l'art. 14)",
+        "L'exclusion tombe si l'offreur annonce son intention de demander l'admission à la négociation (art. 4§4)",
+      ],
       explanation:
-        "Une offre réellement gratuite (aucune contrepartie, y compris en données personnelles utilisées à des fins commerciales) échappe aux obligations de livre blanc du Titre II.",
+        "Une offre réellement gratuite (aucune contrepartie, y compris en données personnelles utilisées à des fins commerciales) est exclue de tout le titre II par l'art. 4§3 a), pas seulement du livre blanc. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation ».",
     },
   },
   {
