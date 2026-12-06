@@ -16,6 +16,7 @@ const questionnaireSchema = z.object({
     referencesMultipleAssetsOrBasket: z.boolean(),
     grantsClaimOnIssuer: z.boolean(),
     isUtilityToken: z.boolean(),
+    utilityGoodOrServiceOperational: z.boolean(),
     utilityUsableOnlyOnIssuerPlatform: z.boolean(),
     isOfferedToPublic: z.boolean(),
     isAdmittedToTradingPlatform: z.boolean(),

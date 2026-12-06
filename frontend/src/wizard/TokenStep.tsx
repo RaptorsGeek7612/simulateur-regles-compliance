@@ -9,6 +9,7 @@ const BOOLEAN_FIELDS: (keyof QuestionnaireAnswers["token"])[] = [
   "referencesMultipleAssetsOrBasket",
   "grantsClaimOnIssuer",
   "isUtilityToken",
+  "utilityGoodOrServiceOperational",
   "utilityUsableOnlyOnIssuerPlatform",
   "isOfferedToPublic",
   "isAdmittedToTradingPlatform",

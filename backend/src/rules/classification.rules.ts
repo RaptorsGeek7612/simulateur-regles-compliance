@@ -82,8 +82,8 @@ export const classificationRules: Rule[] = [
   {
     id: "classification-utility-exempt",
     area: "classification",
-    title: "Jeton utilitaire : exemption partielle de livre blanc",
-    articleRef: "Art. 4§3 (approximatif)",
+    title: "Jeton utilitaire : titre II non applicable",
+    articleRef: "Art. 4§3 c) (approximatif)",
     when: {
       all: [
         { field: "derived.isEMT", op: "eq", value: false },
@@ -93,12 +93,13 @@ export const classificationRules: Rule[] = [
     },
     result: {
       verdict: "warning",
-      label: "Jeton utilitaire, usage restreint à l'écosystème de l'émetteur",
+      label: "Jeton utilitaire donnant accès à un bien ou service qui existe déjà : titre II non applicable",
       obligations: [
-        "Exemption de l'obligation de livre blanc et de sa notification (art. 4§3), pas d'exemption des autres obligations d'émetteur",
+        "Aucune obligation du titre II pour cette offre (livre blanc, communications commerciales, obligations de l'art. 14)",
+        "L'exclusion tombe si l'offreur annonce son intention de demander l'admission à la négociation (art. 4§4)",
       ],
       explanation:
-        "Le jeton donne accès à un bien ou service et n'est utilisable que dans l'écosystème de l'émetteur : il bénéficie de l'exemption de livre blanc prévue à l'art. 4§3. Les autres obligations générales d'émetteur (honnêteté, gestion des conflits d'intérêts, réclamations) restent applicables.",
+        "Le jeton utilitaire donne accès à un bien ou à un service qui existe déjà ou qui est déjà opérationnel : l'art. 4§3 c) écarte tout le titre II pour cette offre, pas seulement le livre blanc. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation ». Si le bien ou le service n'existe pas encore, le jeton n'est pas exclu.",
     },
   },
   {
@@ -112,7 +113,7 @@ export const classificationRules: Rule[] = [
       label: "Classé « autre crypto-actif » (régime général du Titre II)",
       obligations: ["Régime du Titre II : livre blanc et obligations générales d'émetteur"],
       explanation:
-        "Le jeton ne se référence pas à une monnaie fiat unique, ni à un panier d'actifs, et n'est pas un jeton utilitaire à usage restreint : il relève du régime général du Titre II (offre au public / admission à la négociation de crypto-actifs autres que ART et EMT).",
+        "Le jeton ne se référence pas à une monnaie fiat unique, ni à un panier d'actifs, et n'est pas un jeton utilitaire exclu par l'art. 4§3 c) : il relève du régime général du Titre II (offre au public / admission à la négociation de crypto-actifs autres que ART et EMT).",
     },
   },
 ];
