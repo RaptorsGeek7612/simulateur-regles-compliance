@@ -26,7 +26,7 @@ export interface QuestionnaireAnswers {
     /**
      * Ancien champ, conservé pour compatibilité : utilisable uniquement sur la plateforme/l'écosystème de
      * l'émetteur. N'entre plus dans la dérivation de l'exclusion (art. 4§3 c ne pose pas cette condition) ;
-     * la restriction à l'écosystème de l'émetteur relève de l'art. 4§3 b et d, que le questionnaire ne pose pas.
+     * elle se rapproche plutôt du réseau limité de commerçants de l'art. 4§3 d), que le questionnaire ne pose pas.
      */
     utilityUsableOnlyOnIssuerPlatform: boolean;
     isOfferedToPublic: boolean;

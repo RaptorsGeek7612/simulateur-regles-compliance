@@ -96,8 +96,22 @@ describe("deriveClassification", () => {
   it("U3: admission to trading removes the utility exemption (art. 4§4)", () => {
     const d = deriveClassification(
       withAnswers({
-        token: { isUtilityToken: true, utilityGoodOrServiceOperational: true, isAdmittedToTradingPlatform: true },
+        token: {
+          isUtilityToken: true,
+          utilityGoodOrServiceOperational: true,
+          utilityUsableOnlyOnIssuerPlatform: true,
+          isAdmittedToTradingPlatform: true,
+        },
       })
+    );
+    expect(d.isUtilityExempt).toBe(false);
+    expect(d.isOtherCryptoAsset).toBe(true);
+  });
+
+  // U3b (garde-fou : passe avant et après)
+  it("U3b: the operational box alone does not exempt a non-utility token", () => {
+    const d = deriveClassification(
+      withAnswers({ token: { isUtilityToken: false, utilityGoodOrServiceOperational: true } })
     );
     expect(d.isUtilityExempt).toBe(false);
     expect(d.isOtherCryptoAsset).toBe(true);

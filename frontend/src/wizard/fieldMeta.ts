@@ -33,7 +33,7 @@ export const tokenFieldMeta: Record<string, FieldMeta> = {
   },
   utilityUsableOnlyOnIssuerPlatform: {
     label: "Utilisable uniquement sur la plateforme/l'écosystème de l'émetteur",
-    help: "Information seulement : cette réponse n'entre plus dans la classification (l'art. 4§3 c ne pose pas cette condition ; la restriction à l'écosystème relève de l'art. 4§3 b et d, non posés par le questionnaire).",
+    help: "Information seulement : cette réponse n'entre plus dans la classification (l'art. 4§3 c ne pose pas cette condition ; elle se rapproche plutôt du réseau limité de commerçants de l'art. 4§3 d, non posé par le questionnaire).",
   },
   isOfferedToPublic: {
     label: "Offert au public",
