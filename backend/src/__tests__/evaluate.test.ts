@@ -155,6 +155,49 @@ describe("evaluateQuestionnaire — classification", () => {
     );
   });
 
+  // V4
+  it("warns that a not-yet-operational utility token stays under Title II (art. 4§6)", () => {
+    const rule = evaluateQuestionnaire(withAnswers({ token: { isUtilityToken: true } })).find(
+      (r) => r.ruleId === "classification-utility-not-yet-operational"
+    );
+    expect(rule).toBeDefined();
+    expect(rule!.articleRef).toBe("Art. 4§6 (approximatif)");
+    expect(rule!.title).toBe("Jeton utilitaire : service pas encore opérationnel");
+    expect(rule!.verdict).toBe("warning");
+    expect(rule!.label).toBe(
+      "Jeton utilitaire donnant accès à un bien ou service qui n'existe pas encore : titre II applicable"
+    );
+    expect(rule!.obligations).toEqual([
+      "Pas d'exclusion au titre de l'art. 4§3 c) : les règles du titre II s'appliquent",
+      "Durée de l'offre au public décrite dans le livre blanc limitée à 12 mois à compter de sa publication (art. 4§6)",
+    ]);
+    expect(rule!.explanation).toBe(
+      "Le jeton utilitaire donne accès à un bien ou à un service qui n'existe pas encore ou qui n'est pas encore opérationnel : il n'est pas exclu par l'art. 4§3 c) et relève du titre II. L'art. 4§6 limite alors la durée de l'offre au public décrite dans le livre blanc à 12 mois à compter de sa publication."
+    );
+  });
+
+  // V4b (garde-fou)
+  it("does not warn about art. 4§6 once the service is operational", () => {
+    const ids = ruleIds(withAnswers({ token: { isUtilityToken: true, utilityGoodOrServiceOperational: true } }));
+    expect(ids).not.toContain("classification-utility-not-yet-operational");
+  });
+
+  // V4c (garde-fou)
+  it("does not warn about art. 4§6 for a free offer not admitted to trading", () => {
+    const ids = ruleIds(withAnswers({ token: { isUtilityToken: true, isFreeOfCharge: true } }));
+    expect(ids).not.toContain("classification-utility-not-yet-operational");
+  });
+
+  // V4d
+  it("warns about art. 4§6 again for a free offer admitted to trading (art. 4§4)", () => {
+    const ids = ruleIds(
+      withAnswers({
+        token: { isUtilityToken: true, isFreeOfCharge: true, isAdmittedToTradingPlatform: true },
+      })
+    );
+    expect(ids).toContain("classification-utility-not-yet-operational");
+  });
+
   // U5
   it("U5: the other-crypto-asset explanation mentions the art. 4§3 c) utility exclusion", () => {
     const rule = evaluateQuestionnaire(withAnswers({})).find(
@@ -203,6 +246,79 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
       token: { isOfferedToPublic: true, isFreeOfCharge: true, isAdmittedToTradingPlatform: true },
     });
     expect(ruleIds(answers)).not.toContain("issuer-free-of-charge-exemption");
+  });
+
+  // V1
+  it("describes the free-of-charge exclusion as covering the whole Title II", () => {
+    const rule = evaluateQuestionnaire(
+      withAnswers({
+        role: { isIssuer: true },
+        token: { isOfferedToPublic: true, isFreeOfCharge: true },
+      })
+    ).find((r) => r.ruleId === "issuer-free-of-charge-exemption");
+    expect(rule).toBeDefined();
+    expect(rule!.title).toBe("Offre gratuite : titre II non applicable");
+    expect(rule!.label).toBe("Crypto-actif offert gratuitement : titre II non applicable");
+    expect(rule!.obligations).toEqual([
+      "Aucune obligation du titre II pour cette offre (livre blanc, communications commerciales, obligations de l'art. 14)",
+      "L'exclusion tombe si l'offreur annonce son intention de demander l'admission à la négociation (art. 4§4)",
+    ]);
+    expect(rule!.explanation).toBe(
+      "Une offre réellement gratuite (aucune contrepartie, y compris en données personnelles utilisées à des fins commerciales) est exclue de tout le titre II par l'art. 4§3 a), pas seulement du livre blanc. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation »."
+    );
+  });
+
+  // V2
+  it("loses the small-offer exemption once admitted to trading (art. 4§4)", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { isOfferedToPublic: true, offerValueEUR12m: 500_000, isAdmittedToTradingPlatform: true },
+    });
+    expect(ruleIds(answers)).not.toContain("issuer-small-offer-exemption");
+  });
+
+  // V3
+  it("requires a white paper for admission to trading, even for a free offer (art. 5)", () => {
+    const rule = evaluateQuestionnaire(
+      withAnswers({
+        role: { isIssuer: true },
+        token: { isOfferedToPublic: true, isFreeOfCharge: true, isAdmittedToTradingPlatform: true },
+      })
+    ).find((r) => r.ruleId === "issuer-white-paper-admission-to-trading");
+    expect(rule).toBeDefined();
+    expect(rule!.articleRef).toBe("Art. 5 (approximatif)");
+    expect(rule!.title).toBe("Livre blanc requis pour l'admission à la négociation");
+    expect(rule!.verdict).toBe("applicable");
+    expect(rule!.label).toBe(
+      "Admission à la négociation : livre blanc requis, quelle que soit la valeur de l'offre"
+    );
+    expect(rule!.obligations).toEqual([
+      "Être une personne morale",
+      "Rédiger, notifier et publier un livre blanc sur le crypto-actif",
+      "Rédiger et publier les éventuelles communications commerciales",
+      "Respecter les obligations de l'art. 14",
+    ]);
+    expect(rule!.explanation).toBe(
+      "Pour demander l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT, l'art. 5§1 exige notamment un livre blanc, même pour une offre gratuite ou inférieure à 1 000 000 € : les exclusions des §2 et §3 de l'art. 4 ne jouent plus dans ce cas (art. 4§4). Exceptions possibles : accord écrit confiant ces obligations à l'exploitant de la plate-forme (art. 5§3), ou crypto-actif déjà admis ailleurs dans l'Union avec un livre blanc à jour (art. 5§4)."
+    );
+  });
+
+  // V3b (garde-fou)
+  it("does not require the admission white paper when not admitted", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: true },
+    });
+    expect(ruleIds(answers)).not.toContain("issuer-white-paper-admission-to-trading");
+  });
+
+  // V3c (garde-fou)
+  it("does not apply the admission white paper rule to an EMT", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { referencesSingleFiatCurrency: true, isAdmittedToTradingPlatform: true },
+    });
+    expect(ruleIds(answers)).not.toContain("issuer-white-paper-admission-to-trading");
   });
 
   it("requires ART authorization above the 5M€ average outstanding value threshold, and flags a possible exemption below it", () => {
