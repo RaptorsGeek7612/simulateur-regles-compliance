@@ -438,6 +438,138 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
     const ids = ruleIds(withAnswers({ role: { isIssuer: false } }));
     expect(ids.filter((id) => id.startsWith("issuer-"))).toEqual([]);
   });
+
+  // W1
+  it("applies the exact art. 14 duties to a paid public offer of another crypto-asset", () => {
+    const rule = evaluateQuestionnaire(
+      withAnswers({ role: { isIssuer: true }, token: { isOfferedToPublic: true, offerValueEUR12m: 1_500_000 } })
+    ).find((r) => r.ruleId === "issuer-general-duties");
+    expect(rule).toBeDefined();
+    expect(rule!.articleRef).toBe("Art. 14 (approximatif)");
+    expect(rule!.title).toBe("Obligations générales de l'offreur (autre crypto-actif)");
+    expect(rule!.verdict).toBe("applicable");
+    expect(rule!.label).toBe(
+      "Obligations de conduite de l'art. 14 (offre au public ou admission à la négociation)"
+    );
+    expect(rule!.obligations).toEqual([
+      "Agir de manière honnête, loyale et professionnelle (art. 14§1 a)",
+      "Communiquer avec les détenteurs actuels et potentiels de manière loyale, claire et non trompeuse (art. 14§1 b)",
+      "Détecter, prévenir, gérer et communiquer les conflits d'intérêts (art. 14§1 c)",
+      "Maintenir des systèmes et protocoles d'accès de sécurité conformes aux normes appropriées de l'Union (art. 14§1 d)",
+      "Agir au mieux des intérêts des détenteurs et les traiter sur un pied d'égalité ; traitement préférentiel seulement s'il est annoncé dans le livre blanc et, le cas échéant, dans les communications commerciales (art. 14§2)",
+      "En cas d'annulation d'une offre au public, restituer les fonds collectés dans un délai de 25 jours calendaires (art. 14§3)",
+    ]);
+    expect(rule!.explanation).toBe(
+      "L'art. 14 impose ces obligations aux offreurs et aux personnes qui demandent l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT. Elles valent aussi pour une petite offre dispensée de livre blanc (art. 4§2). Elles ne s'appliquent pas à une offre exclue du titre II (offre gratuite, art. 4§3 a ; jeton utilitaire donnant accès à un bien ou service qui existe déjà, art. 4§3 c), sauf admission à la négociation (art. 4§4)."
+    );
+  });
+
+  // W1b (garde-fou)
+  it("keeps art. 14 duties for a small offer exempt from the white paper", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { isOfferedToPublic: true, offerValueEUR12m: 500_000 },
+    });
+    expect(ruleIds(answers)).toContain("issuer-general-duties");
+  });
+
+  // W1c (garde-fou)
+  it("keeps art. 14 duties for a token admitted to trading without public offer", () => {
+    const answers = withAnswers({ role: { isIssuer: true }, token: { isAdmittedToTradingPlatform: true } });
+    expect(ruleIds(answers)).toContain("issuer-general-duties");
+  });
+
+  // W2
+  it("does not apply art. 14 to a free offer (art. 4§3 a)", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: true },
+    });
+    expect(ruleIds(answers)).not.toContain("issuer-general-duties");
+  });
+
+  // W2b (garde-fou)
+  it("applies art. 14 again to a free offer admitted to trading (art. 4§4)", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: true, isAdmittedToTradingPlatform: true },
+    });
+    expect(ruleIds(answers)).toContain("issuer-general-duties");
+  });
+
+  // W3
+  it("does not apply art. 14 to an operational utility token (art. 4§3 c)", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { isOfferedToPublic: true, isUtilityToken: true, utilityGoodOrServiceOperational: true },
+    });
+    expect(ruleIds(answers)).not.toContain("issuer-general-duties");
+  });
+
+  // W4
+  it("does not apply art. 14 without public offer nor admission to trading", () => {
+    const answers = withAnswers({ role: { isIssuer: true }, token: {} });
+    expect(ruleIds(answers)).not.toContain("issuer-general-duties");
+  });
+
+  // W5
+  it("applies art. 27 instead of art. 14 to an ART issuer", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { referencesMultipleAssetsOrBasket: true, isOfferedToPublic: true },
+    });
+    const rule = evaluateQuestionnaire(answers).find((r) => r.ruleId === "issuer-general-duties-art");
+    expect(rule).toBeDefined();
+    expect(rule!.articleRef).toBe("Art. 27 (approximatif)");
+    expect(rule!.title).toBe("Obligations générales de l'émetteur d'ART");
+    expect(rule!.verdict).toBe("applicable");
+    expect(rule!.label).toBe(
+      "Obligations de conduite de l'émetteur d'un jeton se référant à un ou des actifs"
+    );
+    expect(rule!.obligations).toEqual([
+      "Agir de manière honnête, loyale et professionnelle (art. 27§1)",
+      "Communiquer avec les détenteurs actuels et potentiels de manière loyale, claire et non trompeuse (art. 27§1)",
+      "Agir au mieux des intérêts des détenteurs et les traiter sur un pied d'égalité ; traitement préférentiel seulement s'il est annoncé dans le livre blanc et, le cas échéant, dans les communications commerciales (art. 27§2)",
+    ]);
+    expect(rule!.explanation).toBe(
+      "Pour un jeton se référant à un ou des actifs (ART), les obligations de conduite viennent de l'art. 27 et non de l'art. 14, qui ne vise que les autres crypto-actifs. D'autres articles du titre III complètent ces obligations ; le simulateur ne les reprend pas tous."
+    );
+    expect(ruleIds(answers)).not.toContain("issuer-general-duties");
+  });
+
+  // W6
+  it("refers an EMT issuer to the e-money rules (art. 48)", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { referencesSingleFiatCurrency: true, isOfferedToPublic: true },
+    });
+    const rule = evaluateQuestionnaire(answers).find((r) => r.ruleId === "issuer-general-duties-emt");
+    expect(rule).toBeDefined();
+    expect(rule!.articleRef).toBe("Art. 48§4 (approximatif)");
+    expect(rule!.title).toBe("Obligations générales de l'émetteur d'EMT");
+    expect(rule!.verdict).toBe("applicable");
+    expect(rule!.label).toBe(
+      "Émetteur d'un jeton de monnaie électronique : règles de la monnaie électronique applicables"
+    );
+    expect(rule!.obligations).toEqual([
+      "Appliquer les titres II et III de la directive 2009/110/CE (monnaie électronique), sauf disposition contraire du titre IV de MiCA",
+    ]);
+    expect(rule!.explanation).toBe(
+      "Les jetons de monnaie électronique sont réputés être de la monnaie électronique (art. 48). L'art. 14 ne vise que les autres crypto-actifs et l'art. 27 les ART : pour un EMT, les obligations passent par la directive 2009/110/CE et par les art. 48 à 58 du titre IV, que le simulateur ne reprend qu'en partie."
+    );
+    const ids = ruleIds(answers);
+    expect(ids).not.toContain("issuer-general-duties");
+    expect(ids).not.toContain("issuer-general-duties-art");
+  });
+
+  // W7
+  it("applies no general duty to an issuer of a token outside MiCA", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { isFinancialInstrument: true, isOfferedToPublic: true },
+    });
+    expect(ruleIds(answers).filter((id) => id.startsWith("issuer-general-duties"))).toEqual([]);
+  });
 });
 
 describe("evaluateQuestionnaire — CASP authorization", () => {

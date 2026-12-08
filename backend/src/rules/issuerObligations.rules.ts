@@ -15,20 +15,83 @@ export const issuerObligationsRules: Rule[] = [
   {
     id: "issuer-general-duties",
     area: "issuer_obligations",
-    title: "Obligations générales d'émetteur",
-    articleRef: "Art. 14 s. (approximatif)",
-    when: { field: "role.isIssuer", op: "eq", value: true },
+    title: "Obligations générales de l'offreur (autre crypto-actif)",
+    articleRef: "Art. 14 (approximatif)",
+    when: {
+      all: [
+        { field: "role.isIssuer", op: "eq", value: true },
+        { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
+        {
+          any: [
+            { field: "token.isOfferedToPublic", op: "eq", value: true },
+            { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+          ],
+        },
+        {
+          any: [
+            { field: "token.isFreeOfCharge", op: "eq", value: false },
+            { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+          ],
+        },
+      ],
+    },
     result: {
       verdict: "applicable",
-      label: "Obligations permanentes d'émetteur",
+      label: "Obligations de conduite de l'art. 14 (offre au public ou admission à la négociation)",
       obligations: [
-        "Agir honnêtement, loyalement et professionnellement dans l'intérêt des porteurs",
-        "Mettre en place une procédure de traitement des réclamations des porteurs",
-        "Identifier, prévenir et gérer les conflits d'intérêts",
-        "Publier sans délai toute information susceptible d'affecter la valeur du crypto-actif",
+        "Agir de manière honnête, loyale et professionnelle (art. 14§1 a)",
+        "Communiquer avec les détenteurs actuels et potentiels de manière loyale, claire et non trompeuse (art. 14§1 b)",
+        "Détecter, prévenir, gérer et communiquer les conflits d'intérêts (art. 14§1 c)",
+        "Maintenir des systèmes et protocoles d'accès de sécurité conformes aux normes appropriées de l'Union (art. 14§1 d)",
+        "Agir au mieux des intérêts des détenteurs et les traiter sur un pied d'égalité ; traitement préférentiel seulement s'il est annoncé dans le livre blanc et, le cas échéant, dans les communications commerciales (art. 14§2)",
+        "En cas d'annulation d'une offre au public, restituer les fonds collectés dans un délai de 25 jours calendaires (art. 14§3)",
       ],
       explanation:
-        "Dès qu'une entité émet un crypto-actif au sens de MiCA, un socle d'obligations de conduite s'applique quelle que soit la catégorie (EMT, ART ou autre crypto-actif).",
+        "L'art. 14 impose ces obligations aux offreurs et aux personnes qui demandent l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT. Elles valent aussi pour une petite offre dispensée de livre blanc (art. 4§2). Elles ne s'appliquent pas à une offre exclue du titre II (offre gratuite, art. 4§3 a ; jeton utilitaire donnant accès à un bien ou service qui existe déjà, art. 4§3 c), sauf admission à la négociation (art. 4§4).",
+    },
+  },
+  {
+    id: "issuer-general-duties-art",
+    area: "issuer_obligations",
+    title: "Obligations générales de l'émetteur d'ART",
+    articleRef: "Art. 27 (approximatif)",
+    when: {
+      all: [
+        { field: "role.isIssuer", op: "eq", value: true },
+        { field: "derived.isART", op: "eq", value: true },
+      ],
+    },
+    result: {
+      verdict: "applicable",
+      label: "Obligations de conduite de l'émetteur d'un jeton se référant à un ou des actifs",
+      obligations: [
+        "Agir de manière honnête, loyale et professionnelle (art. 27§1)",
+        "Communiquer avec les détenteurs actuels et potentiels de manière loyale, claire et non trompeuse (art. 27§1)",
+        "Agir au mieux des intérêts des détenteurs et les traiter sur un pied d'égalité ; traitement préférentiel seulement s'il est annoncé dans le livre blanc et, le cas échéant, dans les communications commerciales (art. 27§2)",
+      ],
+      explanation:
+        "Pour un jeton se référant à un ou des actifs (ART), les obligations de conduite viennent de l'art. 27 et non de l'art. 14, qui ne vise que les autres crypto-actifs. D'autres articles du titre III complètent ces obligations ; le simulateur ne les reprend pas tous.",
+    },
+  },
+  {
+    id: "issuer-general-duties-emt",
+    area: "issuer_obligations",
+    title: "Obligations générales de l'émetteur d'EMT",
+    articleRef: "Art. 48§4 (approximatif)",
+    when: {
+      all: [
+        { field: "role.isIssuer", op: "eq", value: true },
+        { field: "derived.isEMT", op: "eq", value: true },
+      ],
+    },
+    result: {
+      verdict: "applicable",
+      label: "Émetteur d'un jeton de monnaie électronique : règles de la monnaie électronique applicables",
+      obligations: [
+        "Appliquer les titres II et III de la directive 2009/110/CE (monnaie électronique), sauf disposition contraire du titre IV de MiCA",
+      ],
+      explanation:
+        "Les jetons de monnaie électronique sont réputés être de la monnaie électronique (art. 48). L'art. 14 ne vise que les autres crypto-actifs et l'art. 27 les ART : pour un EMT, les obligations passent par la directive 2009/110/CE et par les art. 48 à 58 du titre IV, que le simulateur ne reprend qu'en partie.",
     },
   },
   {
