@@ -23,7 +23,10 @@ export function RuleLinksForModule({ moduleName, moduleMap }: { moduleName: stri
   if (!link) return null;
   return (
     <div className="obligation-links obligation-links--inline">
-      <span className="obligation-links__title">Obligation MiCA traduite :</span> {link.note}
+      <span className="obligation-links__title">
+        {link.ruleIds.length === 0 ? "Pas d'obligation MiCA directe :" : "Obligation MiCA traduite :"}
+      </span>{" "}
+      {link.note}
     </div>
   );
 }

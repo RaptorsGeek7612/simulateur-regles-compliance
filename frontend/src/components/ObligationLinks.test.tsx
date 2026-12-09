@@ -14,6 +14,11 @@ const moduleMap: ModuleObligationLink[] = [
     ruleIds: ["casp-general-conduct"],
     note: "Exige une créance ONCHAINID valide avant transfert.",
   },
+  {
+    moduleName: "MinimumTicketModule",
+    ruleIds: [],
+    note: "Impose un montant minimal par souscription.",
+  },
 ];
 
 describe("ModuleLinksForRule", () => {
@@ -22,6 +27,7 @@ describe("ModuleLinksForRule", () => {
     expect(screen.getByText("MaxHolderCountModule")).toBeInTheDocument();
     expect(screen.getByText("Plafonne le nombre de porteurs on-chain.")).toBeInTheDocument();
     expect(screen.queryByText("ClaimRequiredModule")).not.toBeInTheDocument();
+    expect(screen.queryByText("MinimumTicketModule")).not.toBeInTheDocument();
   });
 
   it("renders nothing when no module translates the rule", () => {
@@ -34,6 +40,18 @@ describe("RuleLinksForModule", () => {
   it("renders the note for a known module", () => {
     render(<RuleLinksForModule moduleName="ClaimRequiredModule" moduleMap={moduleMap} />);
     expect(screen.getByText(/Exige une créance ONCHAINID valide avant transfert\./)).toBeInTheDocument();
+  });
+
+  it("labels a module without any MiCA rule as having no direct obligation", () => {
+    render(<RuleLinksForModule moduleName="MinimumTicketModule" moduleMap={moduleMap} />);
+    expect(screen.getByText("Pas d'obligation MiCA directe :")).toBeInTheDocument();
+    expect(screen.queryByText("Obligation MiCA traduite :")).toBeNull();
+  });
+
+  it("keeps the translated-obligation label for a module linked to a rule", () => {
+    render(<RuleLinksForModule moduleName="ClaimRequiredModule" moduleMap={moduleMap} />);
+    expect(screen.getByText("Obligation MiCA traduite :")).toBeInTheDocument();
+    expect(screen.queryByText("Pas d'obligation MiCA directe :")).toBeNull();
   });
 
   it("renders nothing for an unknown module", () => {
