@@ -570,6 +570,52 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
     });
     expect(ruleIds(answers).filter((id) => id.startsWith("issuer-general-duties"))).toEqual([]);
   });
+
+  // X1
+  it("X1: does not show the small-offer exemption for a free-of-charge offer", () => {
+    const ids = ruleIds(
+      withAnswers({
+        role: { isIssuer: true },
+        token: { isOfferedToPublic: true, isFreeOfCharge: true, offerValueEUR12m: 500_000 },
+      })
+    );
+    expect(ids).not.toContain("issuer-small-offer-exemption");
+    expect(ids).toContain("issuer-free-of-charge-exemption");
+  });
+
+  // X2
+  it("X2: cites art. 14 in the small-offer exemption's second line", () => {
+    const rule = evaluateQuestionnaire(
+      withAnswers({
+        role: { isIssuer: true },
+        token: { isOfferedToPublic: true, offerValueEUR12m: 500_000 },
+      })
+    ).find((r) => r.ruleId === "issuer-small-offer-exemption");
+    expect(rule).toBeDefined();
+    expect(rule!.obligations).toEqual([
+      "Pas de livre blanc ni de notification obligatoires en dessous de 1 000 000 € sur 12 mois",
+      "Les obligations de l'art. 14 restent applicables",
+    ]);
+  });
+
+  // W8
+  it("W8: a utility token admitted to trading stays a general-regime crypto-asset", () => {
+    const ids = ruleIds(
+      withAnswers({
+        role: { isIssuer: true },
+        token: {
+          isOfferedToPublic: true,
+          isUtilityToken: true,
+          utilityGoodOrServiceOperational: true,
+          isAdmittedToTradingPlatform: true,
+        },
+      })
+    );
+    expect(ids).toContain("issuer-general-duties");
+    expect(ids).toContain("issuer-white-paper-admission-to-trading");
+    expect(ids).toContain("classification-other-crypto-asset");
+    expect(ids).not.toContain("classification-utility-exempt");
+  });
 });
 
 describe("evaluateQuestionnaire — CASP authorization", () => {
