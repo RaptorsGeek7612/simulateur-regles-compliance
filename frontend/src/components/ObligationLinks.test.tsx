@@ -6,7 +6,7 @@ import type { ModuleObligationLink } from "../types/mica";
 const moduleMap: ModuleObligationLink[] = [
   {
     moduleName: "MaxHolderCountModule",
-    ruleIds: ["issuer-authorization-art-exempt", "issuer-authorization-art"],
+    ruleIds: ["issuer-small-offer-exemption"],
     note: "Plafonne le nombre de porteurs on-chain.",
   },
   {
@@ -18,7 +18,7 @@ const moduleMap: ModuleObligationLink[] = [
 
 describe("ModuleLinksForRule", () => {
   it("renders every module linked to the given rule", () => {
-    render(<ModuleLinksForRule ruleId="issuer-authorization-art" moduleMap={moduleMap} />);
+    render(<ModuleLinksForRule ruleId="issuer-small-offer-exemption" moduleMap={moduleMap} />);
     expect(screen.getByText("MaxHolderCountModule")).toBeInTheDocument();
     expect(screen.getByText("Plafonne le nombre de porteurs on-chain.")).toBeInTheDocument();
     expect(screen.queryByText("ClaimRequiredModule")).not.toBeInTheDocument();

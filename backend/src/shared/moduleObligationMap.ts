@@ -21,15 +21,15 @@ export interface ModuleObligationLink {
 export const MODULE_OBLIGATION_MAP: ModuleObligationLink[] = [
   {
     moduleName: "MaxHolderCountModule",
-    ruleIds: ["issuer-authorization-art-exempt", "issuer-authorization-art"],
+    ruleIds: ["issuer-small-offer-exemption"],
     note:
-      "Plafonne le nombre de porteurs on-chain : traduit techniquement les seuils d'exemption d'agrément (\"moins de 150 personnes par État membre\") de l'art. 16.",
+      "Plafonne le nombre de porteurs on-chain : approche technique, imparfaite, de la dispense de livre blanc pour une offre adressée à moins de 150 personnes par État membre (art. 4§2 a). Le module compte des porteurs, tous États confondus, et non les destinataires de l'offre dans chaque État membre.",
   },
   {
     moduleName: "MinimumTicketModule",
-    ruleIds: ["issuer-authorization-art-exempt", "issuer-authorization-art"],
+    ruleIds: [],
     note:
-      "Impose un montant minimal par souscription : traduit le critère de ticket minimum (100 000 €) des dispenses d'agrément de l'art. 16.",
+      "Impose un montant minimal par souscription. MiCA ne prévoit aucune dispense fondée sur un ticket minimum : le seuil de 100 000 € par investisseur vient du règlement Prospectus (UE) 2017/1129, qui vise les valeurs mobilières et non les crypto-actifs relevant de MiCA.",
   },
   {
     moduleName: "LockupModule",
@@ -45,9 +45,9 @@ export const MODULE_OBLIGATION_MAP: ModuleObligationLink[] = [
   },
   {
     moduleName: "ClaimRequiredModule",
-    ruleIds: ["casp-general-conduct", "issuer-general-duties"],
+    ruleIds: ["casp-general-conduct"],
     note:
-      "Exige une créance ONCHAINID valide avant transfert : traduit les obligations de connaissance du porteur/client (KYC) sous-jacentes aux obligations générales d'émetteur et de CASP.",
+      "Exige une créance ONCHAINID valide avant transfert : outil de connaissance du client (KYC). Cette obligation ne vient pas de l'art. 14 de MiCA mais des règles de lutte contre le blanchiment de capitaux et le financement du terrorisme, auxquelles les prestataires de services sur crypto-actifs sont assujettis ; le lien avec leurs obligations générales est indicatif.",
   },
 ];
 
