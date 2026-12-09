@@ -156,6 +156,7 @@ export const issuerObligationsRules: Rule[] = [
         { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
         { field: "token.isOfferedToPublic", op: "eq", value: true },
         { field: "token.offerValueEUR12m", op: "lt", value: 1_000_000 },
+        { field: "token.isFreeOfCharge", op: "eq", value: false },
         { field: "token.isAdmittedToTradingPlatform", op: "eq", value: false },
       ],
     },
@@ -164,7 +165,7 @@ export const issuerObligationsRules: Rule[] = [
       label: "Dispensé de livre blanc formel (petite offre)",
       obligations: [
         "Pas de livre blanc ni de notification obligatoires en dessous de 1 000 000 € sur 12 mois",
-        "Les obligations générales d'émetteur restent applicables",
+        "Les obligations de l'art. 14 restent applicables",
       ],
       explanation:
         "La valeur cumulée de l'offre sur 12 mois glissants reste sous le seuil de dispense de l'art. 4§2. Vérifier le calcul du cumul (plusieurs offres successives se totalisent) avant de s'appuyer sur cette dispense.",
