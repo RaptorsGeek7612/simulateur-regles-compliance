@@ -157,9 +157,9 @@ describe("evaluateQuestionnaire — classification", () => {
 
   // V4
   it("warns that a not-yet-operational utility token stays under Title II (art. 4§6)", () => {
-    const rule = evaluateQuestionnaire(withAnswers({ token: { isUtilityToken: true } })).find(
-      (r) => r.ruleId === "classification-utility-not-yet-operational"
-    );
+    const rule = evaluateQuestionnaire(
+      withAnswers({ token: { isUtilityToken: true, isOfferedToPublic: true } })
+    ).find((r) => r.ruleId === "classification-utility-not-yet-operational");
     expect(rule).toBeDefined();
     expect(rule!.articleRef).toBe("Art. 4§6 (approximatif)");
     expect(rule!.title).toBe("Jeton utilitaire : service pas encore opérationnel");
@@ -195,6 +195,26 @@ describe("evaluateQuestionnaire — classification", () => {
         token: { isUtilityToken: true, isFreeOfCharge: true, isAdmittedToTradingPlatform: true },
       })
     );
+    expect(ids).toContain("classification-utility-not-yet-operational");
+  });
+
+  // Y1
+  it("does not warn about art. 4§6 without a public offer or admission to trading", () => {
+    const ids = ruleIds(withAnswers({ token: { isUtilityToken: true } }));
+    expect(ids).not.toContain("classification-utility-not-yet-operational");
+  });
+
+  // Y2 (garde-fou)
+  it("does not warn about art. 4§6 for a free public offer not admitted to trading", () => {
+    const ids = ruleIds(
+      withAnswers({ token: { isUtilityToken: true, isOfferedToPublic: true, isFreeOfCharge: true } })
+    );
+    expect(ids).not.toContain("classification-utility-not-yet-operational");
+  });
+
+  // Y3 (garde-fou)
+  it("warns about art. 4§6 for a token admitted to trading", () => {
+    const ids = ruleIds(withAnswers({ token: { isUtilityToken: true, isAdmittedToTradingPlatform: true } }));
     expect(ids).toContain("classification-utility-not-yet-operational");
   });
 

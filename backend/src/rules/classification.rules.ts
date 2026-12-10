@@ -114,7 +114,12 @@ export const classificationRules: Rule[] = [
         { field: "token.utilityGoodOrServiceOperational", op: "eq", value: false },
         {
           any: [
-            { field: "token.isFreeOfCharge", op: "eq", value: false },
+            {
+              all: [
+                { field: "token.isOfferedToPublic", op: "eq", value: true },
+                { field: "token.isFreeOfCharge", op: "eq", value: false },
+              ],
+            },
             { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
           ],
         },
