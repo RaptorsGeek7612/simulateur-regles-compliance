@@ -213,7 +213,7 @@ describe("evaluateQuestionnaire — classification", () => {
   });
 
   // Y3 (garde-fou)
-  it("warns about art. 4§6 for a token admitted to trading", () => {
+  it("warns about art. 4§6 for a paid utility token admitted to trading without a public offer", () => {
     const ids = ruleIds(withAnswers({ token: { isUtilityToken: true, isAdmittedToTradingPlatform: true } }));
     expect(ids).toContain("classification-utility-not-yet-operational");
   });
