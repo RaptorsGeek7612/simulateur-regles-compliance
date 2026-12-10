@@ -130,10 +130,10 @@ export const classificationRules: Rule[] = [
       label: "Jeton utilitaire donnant accès à un bien ou service qui n'existe pas encore : titre II applicable",
       obligations: [
         "Pas d'exclusion au titre de l'art. 4§3 c) : les règles du titre II s'appliquent",
-        "Durée de l'offre au public décrite dans le livre blanc limitée à 12 mois à compter de sa publication (art. 4§6)",
+        "En cas d'offre au public : durée de l'offre décrite dans le livre blanc limitée à 12 mois à compter de sa publication (art. 4§6)",
       ],
       explanation:
-        "Le jeton utilitaire donne accès à un bien ou à un service qui n'existe pas encore ou qui n'est pas encore opérationnel : il n'est pas exclu par l'art. 4§3 c) et relève du titre II. L'art. 4§6 limite alors la durée de l'offre au public décrite dans le livre blanc à 12 mois à compter de sa publication.",
+        "Le jeton utilitaire donne accès à un bien ou à un service qui n'existe pas encore ou qui n'est pas encore opérationnel : il n'est pas exclu par l'art. 4§3 c) et relève du titre II. En cas d'offre au public, l'art. 4§6 limite la durée de l'offre décrite dans le livre blanc à 12 mois à compter de sa publication.",
     },
   },
   {
