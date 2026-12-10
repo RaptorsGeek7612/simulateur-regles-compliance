@@ -284,7 +284,7 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
       "L'exclusion tombe si l'offreur annonce son intention de demander l'admission à la négociation (art. 4§4)",
     ]);
     expect(rule!.explanation).toBe(
-      "Une offre réellement gratuite (aucune contrepartie, y compris en données personnelles utilisées à des fins commerciales) est exclue de tout le titre II par l'art. 4§3 a), pas seulement du livre blanc. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation »."
+      "Une offre réellement gratuite est exclue de tout le titre II par l'art. 4§3 a), pas seulement du livre blanc. Elle n'est pas gratuite si l'acheteur doit fournir, ou s'engager à fournir, des données personnelles à l'offreur, ou si l'offreur reçoit des détenteurs potentiels des frais, des commissions ou des avantages pécuniaires ou non pécuniaires, en échange du crypto-actif. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation »."
     );
   });
 

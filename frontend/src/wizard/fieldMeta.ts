@@ -62,7 +62,7 @@ export const tokenFieldMeta: Record<string, FieldMeta> = {
   },
   isFreeOfCharge: {
     label: "Offert gratuitement",
-    help: "Sans contrepartie liée au prix d'un autre crypto-actif.",
+    help: "Au sens de l'art. 4§3 a). L'offre n'est pas gratuite si l'acheteur doit fournir, ou s'engager à fournir, des données personnelles à l'offreur en échange du crypto-actif, ou si l'offreur reçoit des détenteurs potentiels des frais, des commissions ou des avantages pécuniaires ou non pécuniaires en échange du crypto-actif.",
   },
 };
 
