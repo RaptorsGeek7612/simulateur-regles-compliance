@@ -57,7 +57,7 @@ export interface QuestionnaireAnswers {
     isAlreadyAuthorisedEntity: boolean;
   };
   marketAbuse: {
-    /** Le titre VI s'applique aux crypto-actifs admis à la négociation ou ayant fait l'objet d'une demande d'admission (art. 86§1) ; le questionnaire ne pose que le cas « admis ». */
+    /** Ancien champ, conservé pour compatibilité de l'API : n'entre plus dans le calcul. Les règles d'abus de marché (titre VI, art. 86§1) lisent token.isAdmittedToTradingPlatform ; le questionnaire ne pose que le cas « admis ». */
     tokenAdmittedToTradingPlatform: boolean;
   };
 }

@@ -726,7 +726,7 @@ describe("evaluateQuestionnaire — market abuse", () => {
   });
 
   it("applies the full set of prohibitions once admitted to trading", () => {
-    const ids = ruleIds(withAnswers({ marketAbuse: { tokenAdmittedToTradingPlatform: true } }));
+    const ids = ruleIds(withAnswers({ token: { isAdmittedToTradingPlatform: true } }));
     expect(ids).toEqual(
       expect.arrayContaining([
         "market-abuse-scope",
@@ -738,11 +738,33 @@ describe("evaluateQuestionnaire — market abuse", () => {
   });
 
   it("adds the issuer disclosure duty only when the issuer is also the caller", () => {
-    const asIssuer = withAnswers({ role: { isIssuer: true }, marketAbuse: { tokenAdmittedToTradingPlatform: true } });
+    const asIssuer = withAnswers({ role: { isIssuer: true }, token: { isAdmittedToTradingPlatform: true } });
     expect(ruleIds(asIssuer)).toContain("market-abuse-issuer-disclosure");
 
-    const notIssuer = withAnswers({ marketAbuse: { tokenAdmittedToTradingPlatform: true } });
+    const notIssuer = withAnswers({ token: { isAdmittedToTradingPlatform: true } });
     expect(ruleIds(notIssuer)).not.toContain("market-abuse-issuer-disclosure");
+  });
+
+  it("applies Title VI from the token-step answer alone", () => {
+    const ids = ruleIds(
+      withAnswers({
+        token: { isAdmittedToTradingPlatform: true },
+        marketAbuse: { tokenAdmittedToTradingPlatform: false },
+      })
+    );
+    expect(ids).toContain("market-abuse-scope");
+    expect(ids).not.toContain("market-abuse-not-applicable");
+  });
+
+  it("ignores the legacy market-abuse field", () => {
+    const ids = ruleIds(
+      withAnswers({
+        token: { isAdmittedToTradingPlatform: false },
+        marketAbuse: { tokenAdmittedToTradingPlatform: true },
+      })
+    );
+    expect(ids).toContain("market-abuse-not-applicable");
+    expect(ids).not.toContain("market-abuse-scope");
   });
 });
 
@@ -764,18 +786,18 @@ describe("evaluateQuestionnaire — article references", () => {
       ],
       [
         "market-abuse-scope",
-        withAnswers({ marketAbuse: { tokenAdmittedToTradingPlatform: true } }),
+        withAnswers({ token: { isAdmittedToTradingPlatform: true } }),
         "Art. 86 (approximatif)",
       ],
       [
         "market-abuse-not-applicable",
-        withAnswers({ marketAbuse: { tokenAdmittedToTradingPlatform: false } }),
+        withAnswers({ token: { isAdmittedToTradingPlatform: false } }),
         "Art. 86 (approximatif)",
       ],
       [
         // garde-fou : l'art. 88 reste la publication d'informations privilégiées
         "market-abuse-issuer-disclosure",
-        withAnswers({ role: { isIssuer: true }, marketAbuse: { tokenAdmittedToTradingPlatform: true } }),
+        withAnswers({ role: { isIssuer: true }, token: { isAdmittedToTradingPlatform: true } }),
         "Art. 88 (approximatif)",
       ],
     ];
