@@ -39,7 +39,7 @@ export interface QuestionnaireAnswers {
     averageOutstandingValueEUR: number;
     numberOfHolders: number;
     numberOfTransactionsPerDay: number;
-    /** Offert gratuitement, sans contrepartie liée au prix d'un autre crypto-actif. */
+    /** Offert gratuitement au sens de l'art. 4§3 a) : aucune donnée personnelle à fournir à l'offreur, ni frais, commissions ou avantages pécuniaires ou non pécuniaires reçus des détenteurs potentiels, en échange du crypto-actif. */
     isFreeOfCharge: boolean;
   };
   casp: {
