@@ -20,6 +20,10 @@ describe("MODULE_OBLIGATION_MAP", () => {
       expect(link.note.length).toBeGreaterThan(0);
     }
   });
+
+  it("has MinimumTicketModule as the only module without any MiCA rule", () => {
+    expect(MODULE_OBLIGATION_MAP.filter((l) => l.ruleIds.length === 0).map((l) => l.moduleName)).toEqual(["MinimumTicketModule"]);
+  });
 });
 
 describe("findLinksForModule", () => {

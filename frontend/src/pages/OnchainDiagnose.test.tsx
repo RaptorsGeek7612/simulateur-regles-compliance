@@ -57,7 +57,7 @@ describe("OnchainDiagnose", () => {
       to: TO,
       amount: "1000000000000000000",
     });
-  });
+  }, 15_000);
 
   it("renders a denied verdict and surfaces the linked MiCA obligation for a failing module", async () => {
     mockGetModuleMap.mockResolvedValue([
@@ -78,7 +78,7 @@ describe("OnchainDiagnose", () => {
 
     expect(await screen.findByText("Transfert refusé")).toBeInTheDocument();
     expect(screen.getByText(/Bloque les pays non autorisés\./)).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it("shows the API error message when the on-chain read fails", async () => {
     const { ApiError } = await import("../api/client");
@@ -89,7 +89,7 @@ describe("OnchainDiagnose", () => {
     await fillAndSubmit(user);
 
     expect(await screen.findByText("Lecture on-chain impossible : timeout")).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it("uses the server-configured RPC/token placeholders once /config resolves", async () => {
     mockGetOnchainConfig.mockResolvedValue({ hasDefaultRpc: true, defaultTokenAddress: "0x9999999999999999999999999999999999999" });

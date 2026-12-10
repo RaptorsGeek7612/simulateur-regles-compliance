@@ -58,4 +58,14 @@ describe("RuleLinksForModule", () => {
     const { container } = render(<RuleLinksForModule moduleName="SomeUnknownModule" moduleMap={moduleMap} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("separates the translated-obligation label from the note with a single space", () => {
+    const { container } = render(<RuleLinksForModule moduleName="ClaimRequiredModule" moduleMap={moduleMap} />);
+    expect(container.textContent).toBe("Obligation MiCA traduite : Exige une créance ONCHAINID valide avant transfert.");
+  });
+
+  it("separates the no-obligation label from the note with a single space", () => {
+    const { container } = render(<RuleLinksForModule moduleName="MinimumTicketModule" moduleMap={moduleMap} />);
+    expect(container.textContent).toBe("Pas d'obligation MiCA directe : Impose un montant minimal par souscription.");
+  });
 });
