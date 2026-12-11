@@ -7,6 +7,8 @@ export interface QuestionnaireAnswers {
   role: {
     isIssuer: boolean;
     isCASP: boolean;
+    /** Offreur d'un crypto-actif, ou personne qui demande son admission à la négociation (art. 88§1). */
+    isOfferorOrAdmissionApplicant: boolean;
   };
   token: {
     /** Instrument financier au sens MiFID II : hors périmètre MiCA (art. 2§4). */
@@ -67,7 +69,7 @@ export interface QuestionnaireAnswers {
 }
 
 export const EMPTY_QUESTIONNAIRE: QuestionnaireAnswers = {
-  role: { isIssuer: false, isCASP: false },
+  role: { isIssuer: false, isCASP: false, isOfferorOrAdmissionApplicant: false },
   token: {
     isFinancialInstrument: false,
     isNFTUnique: false,

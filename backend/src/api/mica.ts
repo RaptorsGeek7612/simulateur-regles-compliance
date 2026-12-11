@@ -8,6 +8,7 @@ const questionnaireSchema = z.object({
   role: z.object({
     isIssuer: z.boolean(),
     isCASP: z.boolean(),
+    isOfferorOrAdmissionApplicant: z.boolean().default(false),
   }),
   token: z.object({
     isFinancialInstrument: z.boolean(),

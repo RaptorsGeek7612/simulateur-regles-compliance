@@ -827,6 +827,67 @@ describe("evaluateQuestionnaire — market abuse", () => {
     expect(ruleIds(notIssuer)).not.toContain("market-abuse-issuer-disclosure");
   });
 
+  // Q1
+  it("Q1: adds the art. 88 duty for an offeror or admission applicant of an admitted token", () => {
+    const answers = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { isAdmittedToTradingPlatform: true },
+    });
+    expect(ruleIds(answers)).toContain("market-abuse-issuer-disclosure");
+  });
+
+  // Q2
+  it("Q2: adds the art. 88 duty for an offeror or admission applicant once an admission request is submitted", () => {
+    const answers = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { admissionRequestSubmitted: true },
+    });
+    expect(ruleIds(answers)).toContain("market-abuse-issuer-disclosure");
+  });
+
+  // Q3 (garde-fou)
+  it("Q3: the art. 88 duty needs an admission or an admission request, not an announced intention", () => {
+    const noAdmission = withAnswers({ role: { isOfferorOrAdmissionApplicant: true } });
+    expect(ruleIds(noAdmission)).not.toContain("market-abuse-issuer-disclosure");
+
+    const intentionOnly = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { admissionIntentionAnnounced: true },
+    });
+    expect(ruleIds(intentionOnly)).not.toContain("market-abuse-issuer-disclosure");
+  });
+
+  // Q4
+  it("Q4: carries the exact art. 88 texts", () => {
+    const results = evaluateQuestionnaire(
+      withAnswers({ role: { isIssuer: true }, token: { isAdmittedToTradingPlatform: true } })
+    );
+    const rule = results.find((r) => r.ruleId === "market-abuse-issuer-disclosure");
+    expect(rule).toBeDefined();
+    expect(rule!.articleRef).toBe("Art. 88 (approximatif)");
+    expect(rule!.title).toBe(
+      "Publication des informations privilégiées (émetteur, offreur ou demandeur d'admission)"
+    );
+    expect(rule!.label).toBe(
+      "Obligation de rendre publiques dès que possible les informations privilégiées qui vous concernent directement"
+    );
+    expect(rule!.obligations).toEqual([
+      "Rendre publiques dès que possible les informations privilégiées visées à l'art. 87 qui vous concernent directement (art. 88§1)",
+      "Ne pas combiner cette publication avec la commercialisation de vos activités (art. 88§1)",
+      "Afficher ces informations sur votre site internet et les y conserver au moins cinq ans (art. 88§1)",
+      "Report possible, sous votre responsabilité, seulement si les trois conditions de l'art. 88§2 sont réunies ; informer ensuite l'autorité compétente et lui expliquer par écrit comment elles l'ont été, immédiatement après la publication (art. 88§3)",
+    ]);
+    expect(rule!.explanation).toBe(
+      "L'art. 88 impose cette publication aux émetteurs, aux offreurs et aux personnes qui demandent l'admission à la négociation, pour un crypto-actif admis à la négociation ou faisant l'objet d'une demande d'admission. Elle s'ajoute aux interdictions générales du titre VI. Le report n'est possible que si une publication immédiate est susceptible de porter atteinte à vos intérêts légitimes, si le retard n'est pas susceptible d'induire le public en erreur et si vous pouvez assurer la confidentialité de l'information. Un État membre peut prévoir que l'explication écrite ne soit fournie que sur demande de l'autorité."
+    );
+  });
+
+  // Q5 (garde-fou)
+  it("Q5: a CASP alone does not get the art. 88 duty", () => {
+    const answers = withAnswers({ role: { isCASP: true }, token: { isAdmittedToTradingPlatform: true } });
+    expect(ruleIds(answers)).not.toContain("market-abuse-issuer-disclosure");
+  });
+
   it("applies Title VI from the token-step answer alone", () => {
     const ids = ruleIds(
       withAnswers({
@@ -899,7 +960,7 @@ describe("evaluateQuestionnaire — market abuse", () => {
       "Toute personne disposant d'une information privilégiée sur un crypto-actif admis à la négociation, ou faisant l'objet d'une demande d'admission, est soumise à cette interdiction, qu'elle soit interne à l'émetteur ou non."
     );
     expect(results.find((r) => r.ruleId === "market-abuse-issuer-disclosure")?.explanation).toBe(
-      "En tant qu'émetteur d'un crypto-actif admis à la négociation, ou faisant l'objet d'une demande d'admission, une obligation de publication rapide des informations privilégiées s'ajoute aux interdictions générales de ce volet."
+      "L'art. 88 impose cette publication aux émetteurs, aux offreurs et aux personnes qui demandent l'admission à la négociation, pour un crypto-actif admis à la négociation ou faisant l'objet d'une demande d'admission. Elle s'ajoute aux interdictions générales du titre VI. Le report n'est possible que si une publication immédiate est susceptible de porter atteinte à vos intérêts légitimes, si le retard n'est pas susceptible d'induire le public en erreur et si vous pouvez assurer la confidentialité de l'information. Un État membre peut prévoir que l'explication écrite ne soit fournie que sur demande de l'autorité."
     );
   });
 });
