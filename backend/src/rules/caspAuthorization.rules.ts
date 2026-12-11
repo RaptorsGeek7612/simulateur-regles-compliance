@@ -10,6 +10,9 @@ import type { Rule } from "../engine/types.js";
  *   réception-transmission, conseil, gestion de portefeuille ;
  * - classe 2 = 125 000 € : classe 1, plus conservation et échange ;
  * - classe 3 = 150 000 € : classe 2, plus plateforme de négociation.
+ * La dispense de l'art. 4§5 (conservation et transfert d'un crypto-actif
+ * exclu par l'art. 4§3) fait l'objet d'une règle informative ; elle ne
+ * modifie pas les autres règles.
  */
 export const caspAuthorizationRules: Rule[] = [
   {
@@ -62,6 +65,50 @@ export const caspAuthorizationRules: Rule[] = [
         "- société de gestion d'organismes de placement collectif en valeurs mobilières (OPCVM) ou gestionnaire de fonds d'investissement alternatifs (FIA) : réception-transmission d'ordres, conseil, gestion de portefeuille ;\n" +
         "- opérateur de marché : exploitation d'une plateforme de négociation.\n" +
         "Vérifier que le service envisagé entre dans ce périmètre.",
+    },
+  },
+  {
+    id: "casp-custody-transfer-exempt-art4-5",
+    area: "casp_authorization",
+    title: "Conservation et transfert d'un crypto-actif exclu : agrément CASP non requis",
+    articleRef: "Art. 4§5 (approximatif)",
+    when: {
+      all: [
+        { field: "role.isCASP", op: "eq", value: true },
+        { field: "token.isOfferedToPublic", op: "eq", value: true },
+        {
+          any: [
+            { field: "casp.providesCustody", op: "eq", value: true },
+            { field: "casp.providesTransferService", op: "eq", value: true },
+          ],
+        },
+        {
+          any: [
+            { field: "derived.isUtilityExempt", op: "eq", value: true },
+            {
+              all: [
+                { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
+                { field: "token.isFreeOfCharge", op: "eq", value: true },
+                { field: "token.isAdmittedToTradingPlatform", op: "eq", value: false },
+                { field: "token.admissionRequestSubmitted", op: "eq", value: false },
+                { field: "token.admissionIntentionAnnounced", op: "eq", value: false },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    result: {
+      verdict: "not_applicable",
+      label:
+        "Conservation ou transfert de ce crypto-actif exclu par l'art. 4§3 : pas d'agrément CASP requis pour ces services",
+      obligations: [
+        "Pas d'agrément CASP (art. 59) requis pour conserver et administrer ce crypto-actif pour le compte de clients, ni pour fournir des services de transfert le concernant (art. 4§5)",
+        "La dispense tombe s'il existe une autre offre au public du même crypto-actif qui n'est pas exclue, ou si ce crypto-actif est admis à la négociation (art. 4§5)",
+        "Les autres règles CASP affichées restent valables pour vos autres services et pour les autres crypto-actifs",
+      ],
+      explanation:
+        "L'art. 4§5 dispense d'agrément CASP la conservation et l'administration pour le compte de clients, ainsi que les services de transfert, pour un crypto-actif dont l'offre au public est exclue par l'art. 4§3 (ici : offre gratuite, art. 4§3 a, ou jeton utilitaire donnant accès à un bien ou service qui existe déjà, art. 4§3 c). Le questionnaire ne demande pas s'il existe une autre offre au public non exclue du même crypto-actif : à vérifier. L'agrément d'un prestataire ne dépend pas d'un seul crypto-actif : cette dispense ne vaut que pour celui décrit ici.",
     },
   },
   {
