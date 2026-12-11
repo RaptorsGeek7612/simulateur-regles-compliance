@@ -145,4 +145,67 @@ describe("POST /api/mica/evaluate", () => {
     const ruleIds = body.results.map((r: { ruleId: string }) => r.ruleId);
     expect(ruleIds).toContain("market-abuse-issuer-disclosure");
   });
+
+  // A1 à A7 : valeurs non booléennes / invalides refusées, sans conversion silencieuse.
+  // Chaque test n'introduit qu'UNE valeur fautive et vérifie que l'erreur vient du bloc visé.
+  async function postWithFault(block: "role" | "token" | "casp", field: string, value: unknown) {
+    const res = await fetch(`${server.baseUrl}/api/mica/evaluate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...EMPTY_QUESTIONNAIRE,
+        [block]: { ...EMPTY_QUESTIONNAIRE[block], [field]: value },
+      }),
+    });
+    return { res, body: await res.json() };
+  }
+
+  it("A1: rejects role.isIssuer given as a string", async () => {
+    const { res, body } = await postWithFault("role", "isIssuer", "true");
+
+    expect(res.status).toBe(400);
+    expect(Object.keys(body.error.fieldErrors)).toEqual(["role"]);
+  });
+
+  it("A2: rejects token.isFreeOfCharge given as a number", async () => {
+    const { res, body } = await postWithFault("token", "isFreeOfCharge", 1);
+
+    expect(res.status).toBe(400);
+    expect(Object.keys(body.error.fieldErrors)).toEqual(["token"]);
+  });
+
+  it("A3: rejects casp.providesCustody given as null", async () => {
+    const { res, body } = await postWithFault("casp", "providesCustody", null);
+
+    expect(res.status).toBe(400);
+    expect(Object.keys(body.error.fieldErrors)).toEqual(["casp"]);
+  });
+
+  it("A4: rejects token.admissionRequestSubmitted given as a string (default only applies when absent)", async () => {
+    const { res, body } = await postWithFault("token", "admissionRequestSubmitted", "true");
+
+    expect(res.status).toBe(400);
+    expect(Object.keys(body.error.fieldErrors)).toEqual(["token"]);
+  });
+
+  it("A5: rejects role.isOfferorOrAdmissionApplicant given as null", async () => {
+    const { res, body } = await postWithFault("role", "isOfferorOrAdmissionApplicant", null);
+
+    expect(res.status).toBe(400);
+    expect(Object.keys(body.error.fieldErrors)).toEqual(["role"]);
+  });
+
+  it("A6: rejects a negative token.offerValueEUR12m", async () => {
+    const { res, body } = await postWithFault("token", "offerValueEUR12m", -1);
+
+    expect(res.status).toBe(400);
+    expect(Object.keys(body.error.fieldErrors)).toEqual(["token"]);
+  });
+
+  it("A7: rejects token.offerValueEUR12m given as a numeric string", async () => {
+    const { res, body } = await postWithFault("token", "offerValueEUR12m", "1000");
+
+    expect(res.status).toBe(400);
+    expect(Object.keys(body.error.fieldErrors)).toEqual(["token"]);
+  });
 });
