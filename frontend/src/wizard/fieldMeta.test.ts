@@ -14,7 +14,7 @@ describe("tokenFieldMeta", () => {
   it("describes the admission request and the announced intention", () => {
     expect(tokenFieldMeta.admissionRequestSubmitted).toEqual({
       label: "Une demande d'admission à la négociation a été présentée",
-      help: "Le titre VI (abus de marché) s'applique dès la demande (art. 86§1). Un livre blanc doit être rédigé, notifié et publié avant de la présenter (art. 5§1).",
+      help: "Le titre VI (abus de marché) s'applique dès la demande (art. 86§1). Pour un crypto-actif autre qu'un ART ou un EMT, un livre blanc doit être rédigé, notifié et publié avant de la présenter (art. 5§1).",
     });
     expect(tokenFieldMeta.admissionIntentionAnnounced).toEqual({
       label: "L'offreur a annoncé son intention de demander l'admission à la négociation",
