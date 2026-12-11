@@ -5,6 +5,8 @@ import type { Rule } from "../engine/types.js";
  * régime s'applique dès qu'une demande d'admission à la négociation est
  * faite, y compris avant l'admission effective ; on ne capture ici que le
  * cas "admis à la négociation" pour rester lisible dans le questionnaire.
+ * Les règles lisent la réponse de l'étape Token (token.isAdmittedToTradingPlatform) ; l'ancien champ
+ * marketAbuse.tokenAdmittedToTradingPlatform est conservé pour compatibilité mais n'entre plus dans le calcul.
  */
 export const marketAbuseRules: Rule[] = [
   {
@@ -12,7 +14,7 @@ export const marketAbuseRules: Rule[] = [
     area: "market_abuse",
     title: "Régime d'abus de marché non applicable",
     articleRef: "Art. 86 (approximatif)",
-    when: { field: "marketAbuse.tokenAdmittedToTradingPlatform", op: "eq", value: false },
+    when: { field: "token.isAdmittedToTradingPlatform", op: "eq", value: false },
     result: {
       verdict: "not_applicable",
       label: "Jeton non admis à la négociation : Titre VI non applicable",
@@ -26,7 +28,7 @@ export const marketAbuseRules: Rule[] = [
     area: "market_abuse",
     title: "Régime d'abus de marché applicable",
     articleRef: "Art. 86 (approximatif)",
-    when: { field: "marketAbuse.tokenAdmittedToTradingPlatform", op: "eq", value: true },
+    when: { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
     result: {
       verdict: "applicable",
       label: "Le jeton est admis à la négociation : Titre VI applicable",
@@ -40,7 +42,7 @@ export const marketAbuseRules: Rule[] = [
     area: "market_abuse",
     title: "Interdiction des opérations d'initiés",
     articleRef: "Art. 89 (approximatif)",
-    when: { field: "marketAbuse.tokenAdmittedToTradingPlatform", op: "eq", value: true },
+    when: { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
     result: {
       verdict: "applicable",
       label: "Interdiction d'utiliser une information privilégiée",
@@ -58,7 +60,7 @@ export const marketAbuseRules: Rule[] = [
     area: "market_abuse",
     title: "Interdiction de divulgation illicite",
     articleRef: "Art. 90 (approximatif)",
-    when: { field: "marketAbuse.tokenAdmittedToTradingPlatform", op: "eq", value: true },
+    when: { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
     result: {
       verdict: "applicable",
       label: "Interdiction de divulguer une information privilégiée hors cadre normal",
@@ -75,7 +77,7 @@ export const marketAbuseRules: Rule[] = [
     area: "market_abuse",
     title: "Interdiction des manipulations de marché",
     articleRef: "Art. 91 (approximatif)",
-    when: { field: "marketAbuse.tokenAdmittedToTradingPlatform", op: "eq", value: true },
+    when: { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
     result: {
       verdict: "applicable",
       label: "Interdiction des manipulations de marché",
@@ -95,7 +97,7 @@ export const marketAbuseRules: Rule[] = [
     articleRef: "Art. 88 (approximatif)",
     when: {
       all: [
-        { field: "marketAbuse.tokenAdmittedToTradingPlatform", op: "eq", value: true },
+        { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
         { field: "role.isIssuer", op: "eq", value: true },
       ],
     },

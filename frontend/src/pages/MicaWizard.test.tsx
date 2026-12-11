@@ -91,4 +91,26 @@ describe("MicaWizard", () => {
     await waitFor(() => expect(mockGetQuestionnaireTemplate).toHaveBeenCalled());
     expect(await screen.findByText("Votre rôle")).toBeInTheDocument();
   });
+
+  it("shows the token-step admission answer on the market abuse step and sends it", async () => {
+    const user = userEvent.setup();
+    render(<MicaWizard />);
+
+    await user.click(await screen.findByRole("button", { name: "Suivant" })); // rôle -> token
+    await user.click(screen.getByRole("checkbox", { name: "Admis à la négociation sur une plateforme" }));
+    await user.click(screen.getByRole("button", { name: "Suivant" })); // token -> casp
+    await user.click(screen.getByRole("button", { name: "Suivant" })); // casp -> abus de marché
+
+    expect(
+      screen.getByText("Réponse donnée à l'étape Token : le jeton est admis à la négociation sur une plateforme.")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Évaluer" }));
+
+    expect(mockEvaluateQuestionnaire).toHaveBeenLastCalledWith({
+      ...DEFAULT_QUESTIONNAIRE,
+      token: { ...DEFAULT_QUESTIONNAIRE.token, isAdmittedToTradingPlatform: true },
+    });
+  }, 15_000);
 });
