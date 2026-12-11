@@ -28,6 +28,8 @@ export interface QuestionnaireAnswers {
     utilityUsableOnlyOnIssuerPlatform: boolean;
     isOfferedToPublic: boolean;
     isAdmittedToTradingPlatform: boolean;
+    admissionRequestSubmitted: boolean;
+    admissionIntentionAnnounced: boolean;
     offerValueEUR12m: number;
     issuerIsCreditInstitution: boolean;
     issuerIsEMoneyInstitution: boolean;
@@ -87,6 +89,8 @@ export const DEFAULT_QUESTIONNAIRE: QuestionnaireAnswers = {
     utilityUsableOnlyOnIssuerPlatform: false,
     isOfferedToPublic: false,
     isAdmittedToTradingPlatform: false,
+    admissionRequestSubmitted: false,
+    admissionIntentionAnnounced: false,
     offerValueEUR12m: 0,
     issuerIsCreditInstitution: false,
     issuerIsEMoneyInstitution: false,

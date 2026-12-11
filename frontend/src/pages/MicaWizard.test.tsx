@@ -113,4 +113,33 @@ describe("MicaWizard", () => {
       token: { ...DEFAULT_QUESTIONNAIRE.token, isAdmittedToTradingPlatform: true },
     });
   }, 15_000);
+
+  it("asks the admission request and intention on the token step and sends them", async () => {
+    const F1 = "Une demande d'admission à la négociation a été présentée";
+    const F3 = "L'offreur a annoncé son intention de demander l'admission à la négociation";
+    const user = userEvent.setup();
+    render(<MicaWizard />);
+
+    await user.click(await screen.findByRole("button", { name: "Suivant" })); // rôle -> token
+    await user.click(screen.getByRole("checkbox", { name: (name) => name.startsWith(F1) }));
+    await user.click(screen.getByRole("checkbox", { name: (name) => name.startsWith(F3) }));
+    await user.click(screen.getByRole("button", { name: "Suivant" })); // token -> casp
+    await user.click(screen.getByRole("button", { name: "Suivant" })); // casp -> abus de marché
+
+    expect(
+      screen.getByText("Réponse donnée à l'étape Token : une demande d'admission à la négociation a été présentée.")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Évaluer" }));
+
+    expect(mockEvaluateQuestionnaire).toHaveBeenLastCalledWith({
+      ...DEFAULT_QUESTIONNAIRE,
+      token: {
+        ...DEFAULT_QUESTIONNAIRE.token,
+        admissionRequestSubmitted: true,
+        admissionIntentionAnnounced: true,
+      },
+    });
+  }, 15_000);
 });

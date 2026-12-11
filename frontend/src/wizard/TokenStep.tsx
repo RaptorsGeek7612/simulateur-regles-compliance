@@ -13,6 +13,8 @@ const BOOLEAN_FIELDS: (keyof QuestionnaireAnswers["token"])[] = [
   "utilityUsableOnlyOnIssuerPlatform",
   "isOfferedToPublic",
   "isAdmittedToTradingPlatform",
+  "admissionRequestSubmitted",
+  "admissionIntentionAnnounced",
   "issuerIsCreditInstitution",
   "issuerIsEMoneyInstitution",
   "isFreeOfCharge",
