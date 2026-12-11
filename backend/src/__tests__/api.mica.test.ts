@@ -34,7 +34,7 @@ describe("POST /api/mica/evaluate", () => {
   it("evaluates a valid questionnaire and returns rule results", async () => {
     const answers: QuestionnaireAnswers = {
       ...EMPTY_QUESTIONNAIRE,
-      role: { isIssuer: true, isCASP: false },
+      role: { isIssuer: true, isCASP: false, isOfferorOrAdmissionApplicant: false },
       token: { ...EMPTY_QUESTIONNAIRE.token, referencesSingleFiatCurrency: true },
     };
 
@@ -105,5 +105,44 @@ describe("POST /api/mica/evaluate", () => {
     const body = await res.json();
     const ruleIds = body.results.map((r: { ruleId: string }) => r.ruleId);
     expect(ruleIds).toContain("market-abuse-not-applicable");
+  });
+
+  // Q6 (garde-fou de compatibilité)
+  it("Q6: accepts a body without role.isOfferorOrAdmissionApplicant", async () => {
+    const role: Partial<QuestionnaireAnswers["role"]> = { ...EMPTY_QUESTIONNAIRE.role };
+    delete role.isOfferorOrAdmissionApplicant;
+
+    const res = await fetch(`${server.baseUrl}/api/mica/evaluate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...EMPTY_QUESTIONNAIRE,
+        role,
+        token: { ...EMPTY_QUESTIONNAIRE.token, isAdmittedToTradingPlatform: true },
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    const ruleIds = body.results.map((r: { ruleId: string }) => r.ruleId);
+    expect(ruleIds).not.toContain("market-abuse-issuer-disclosure");
+  });
+
+  // Q7
+  it("Q7: passes role.isOfferorOrAdmissionApplicant through to the rules", async () => {
+    const res = await fetch(`${server.baseUrl}/api/mica/evaluate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...EMPTY_QUESTIONNAIRE,
+        role: { ...EMPTY_QUESTIONNAIRE.role, isOfferorOrAdmissionApplicant: true },
+        token: { ...EMPTY_QUESTIONNAIRE.token, isAdmittedToTradingPlatform: true },
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    const ruleIds = body.results.map((r: { ruleId: string }) => r.ruleId);
+    expect(ruleIds).toContain("market-abuse-issuer-disclosure");
   });
 });

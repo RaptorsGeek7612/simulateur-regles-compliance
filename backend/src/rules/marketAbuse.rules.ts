@@ -5,6 +5,7 @@ import type { Rule } from "../engine/types.js";
  * demande d'admission à la négociation a été présentée (art. 86§1) : les règles lisent token.isAdmittedToTradingPlatform
  * et token.admissionRequestSubmitted. Une simple annonce d'intention (token.admissionIntentionAnnounced) ne suffit pas.
  * L'ancien champ marketAbuse.tokenAdmittedToTradingPlatform est conservé pour compatibilité mais n'entre plus dans le calcul.
+ * La règle art. 88 vise l'émetteur et aussi l'offreur ou la personne qui demande l'admission (role.isOfferorOrAdmissionApplicant).
  */
 export const marketAbuseRules: Rule[] = [
   {
@@ -116,7 +117,7 @@ export const marketAbuseRules: Rule[] = [
   {
     id: "market-abuse-issuer-disclosure",
     area: "market_abuse",
-    title: "Publication d'informations privilégiées par l'émetteur",
+    title: "Publication des informations privilégiées (émetteur, offreur ou demandeur d'admission)",
     articleRef: "Art. 88 (approximatif)",
     when: {
       all: [
@@ -126,19 +127,26 @@ export const marketAbuseRules: Rule[] = [
             { field: "token.admissionRequestSubmitted", op: "eq", value: true },
           ],
         },
-        { field: "role.isIssuer", op: "eq", value: true },
+        {
+          any: [
+            { field: "role.isIssuer", op: "eq", value: true },
+            { field: "role.isOfferorOrAdmissionApplicant", op: "eq", value: true },
+          ],
+        },
       ],
     },
     result: {
       verdict: "applicable",
-      label: "Obligation de publier toute information privilégiée dès que possible",
+      label:
+        "Obligation de rendre publiques dès que possible les informations privilégiées qui vous concernent directement",
       obligations: [
-        "Publier toute information privilégiée concernant l'émetteur dès que possible",
-        "Documenter et justifier tout report exceptionnel de publication",
-        "Tenir une liste des personnes ayant accès à l'information privilégiée",
+        "Rendre publiques dès que possible les informations privilégiées visées à l'art. 87 qui vous concernent directement (art. 88§1)",
+        "Ne pas combiner cette publication avec la commercialisation de vos activités (art. 88§1)",
+        "Afficher ces informations sur votre site internet et les y conserver au moins cinq ans (art. 88§1)",
+        "Report possible, sous votre responsabilité, seulement si les trois conditions de l'art. 88§2 sont réunies ; informer ensuite l'autorité compétente et lui expliquer par écrit comment elles l'ont été, immédiatement après la publication (art. 88§3)",
       ],
       explanation:
-        "En tant qu'émetteur d'un crypto-actif admis à la négociation, ou faisant l'objet d'une demande d'admission, une obligation de publication rapide des informations privilégiées s'ajoute aux interdictions générales de ce volet.",
+        "L'art. 88 impose cette publication aux émetteurs, aux offreurs et aux personnes qui demandent l'admission à la négociation, pour un crypto-actif admis à la négociation ou faisant l'objet d'une demande d'admission. Elle s'ajoute aux interdictions générales du titre VI. Le report n'est possible que si une publication immédiate est susceptible de porter atteinte à vos intérêts légitimes, si le retard n'est pas susceptible d'induire le public en erreur et si vous pouvez assurer la confidentialité de l'information. Un État membre peut prévoir que l'explication écrite ne soit fournie que sur demande de l'autorité.",
     },
   },
 ];
