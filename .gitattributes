@@ -1,0 +1,13 @@
+# Fins de ligne : LF dans le dépôt et dans les copies de travail, sur tous les systèmes.
+* text=auto eol=lf
+
+# Fichiers binaires (aucun aujourd'hui ; précaution pour la suite).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
