@@ -20,6 +20,8 @@ const questionnaireSchema = z.object({
     utilityUsableOnlyOnIssuerPlatform: z.boolean(),
     isOfferedToPublic: z.boolean(),
     isAdmittedToTradingPlatform: z.boolean(),
+    admissionRequestSubmitted: z.boolean().default(false),
+    admissionIntentionAnnounced: z.boolean().default(false),
     offerValueEUR12m: z.number().min(0),
     issuerIsCreditInstitution: z.boolean(),
     issuerIsEMoneyInstitution: z.boolean(),

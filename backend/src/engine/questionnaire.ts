@@ -31,6 +31,10 @@ export interface QuestionnaireAnswers {
     utilityUsableOnlyOnIssuerPlatform: boolean;
     isOfferedToPublic: boolean;
     isAdmittedToTradingPlatform: boolean;
+    /** Une demande d'admission à la négociation a été présentée (art. 5§1, art. 86§1). */
+    admissionRequestSubmitted: boolean;
+    /** L'offreur, ou une personne agissant pour son compte, a fait connaître son intention de demander l'admission à la négociation (art. 4§4). */
+    admissionIntentionAnnounced: boolean;
     /** Valeur cumulée de l'offre sur 12 mois glissants, en euros. */
     offerValueEUR12m: number;
     issuerIsCreditInstitution: boolean;
@@ -57,7 +61,7 @@ export interface QuestionnaireAnswers {
     isAlreadyAuthorisedEntity: boolean;
   };
   marketAbuse: {
-    /** Ancien champ, conservé pour compatibilité de l'API : n'entre plus dans le calcul. Les règles d'abus de marché (titre VI, art. 86§1) lisent token.isAdmittedToTradingPlatform ; le questionnaire ne pose que le cas « admis ». */
+    /** Ancien champ, conservé pour compatibilité de l'API : n'entre plus dans le calcul. Les règles d'abus de marché (titre VI, art. 86§1) lisent token.isAdmittedToTradingPlatform et token.admissionRequestSubmitted. */
     tokenAdmittedToTradingPlatform: boolean;
   };
 }
@@ -75,6 +79,8 @@ export const EMPTY_QUESTIONNAIRE: QuestionnaireAnswers = {
     utilityUsableOnlyOnIssuerPlatform: false,
     isOfferedToPublic: false,
     isAdmittedToTradingPlatform: false,
+    admissionRequestSubmitted: false,
+    admissionIntentionAnnounced: false,
     offerValueEUR12m: 0,
     issuerIsCreditInstitution: false,
     issuerIsEMoneyInstitution: false,

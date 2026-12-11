@@ -117,6 +117,28 @@ describe("deriveClassification", () => {
     expect(d.isOtherCryptoAsset).toBe(true);
   });
 
+  // N1
+  it("N1: a submitted admission request removes the utility exemption (art. 4§4)", () => {
+    const d = deriveClassification(
+      withAnswers({
+        token: { isUtilityToken: true, utilityGoodOrServiceOperational: true, admissionRequestSubmitted: true },
+      })
+    );
+    expect(d.isUtilityExempt).toBe(false);
+    expect(d.isOtherCryptoAsset).toBe(true);
+  });
+
+  // N2
+  it("N2: an announced admission intention removes the utility exemption (art. 4§4)", () => {
+    const d = deriveClassification(
+      withAnswers({
+        token: { isUtilityToken: true, utilityGoodOrServiceOperational: true, admissionIntentionAnnounced: true },
+      })
+    );
+    expect(d.isUtilityExempt).toBe(false);
+    expect(d.isOtherCryptoAsset).toBe(true);
+  });
+
   it("falls back to 'other crypto asset' when nothing else matches", () => {
     const d = deriveClassification(withAnswers({}));
     expect(d).toEqual({ isEMT: false, isART: false, isUtilityExempt: false, isOtherCryptoAsset: true });
@@ -151,7 +173,7 @@ describe("evaluateQuestionnaire — classification", () => {
       "L'exclusion tombe si l'offreur annonce son intention de demander l'admission à la négociation (art. 4§4)",
     ]);
     expect(rule!.explanation).toBe(
-      "Le jeton utilitaire donne accès à un bien ou à un service qui existe déjà ou qui est déjà opérationnel : l'art. 4§3 c) écarte tout le titre II pour cette offre, pas seulement le livre blanc. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation ». Si le bien ou le service n'existe pas encore, le jeton n'est pas exclu."
+      "Le jeton utilitaire donne accès à un bien ou à un service qui existe déjà ou qui est déjà opérationnel : l'art. 4§3 c) écarte tout le titre II pour cette offre, pas seulement le livre blanc. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4). Si le bien ou le service n'existe pas encore, le jeton n'est pas exclu."
     );
   });
 
@@ -216,6 +238,14 @@ describe("evaluateQuestionnaire — classification", () => {
   it("warns about art. 4§6 for a paid utility token admitted to trading without a public offer", () => {
     const ids = ruleIds(withAnswers({ token: { isUtilityToken: true, isAdmittedToTradingPlatform: true } }));
     expect(ids).toContain("classification-utility-not-yet-operational");
+  });
+
+  // N9
+  it("N9: warns about art. 4§6 once admission is requested or announced, without a public offer", () => {
+    for (const field of ["admissionRequestSubmitted", "admissionIntentionAnnounced"] as const) {
+      const ids = ruleIds(withAnswers({ token: { isUtilityToken: true, [field]: true } }));
+      expect(ids, field).toContain("classification-utility-not-yet-operational");
+    }
   });
 
   // U5
@@ -284,7 +314,7 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
       "L'exclusion tombe si l'offreur annonce son intention de demander l'admission à la négociation (art. 4§4)",
     ]);
     expect(rule!.explanation).toBe(
-      "Une offre réellement gratuite est exclue de tout le titre II par l'art. 4§3 a), pas seulement du livre blanc. Elle n'est pas gratuite si l'acheteur doit fournir, ou s'engager à fournir, des données personnelles à l'offreur, ou si l'offreur reçoit des détenteurs potentiels des frais, des commissions ou des avantages pécuniaires ou non pécuniaires, en échange du crypto-actif. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation »."
+      "Une offre réellement gratuite est exclue de tout le titre II par l'art. 4§3 a), pas seulement du livre blanc. Elle n'est pas gratuite si l'acheteur doit fournir, ou s'engager à fournir, des données personnelles à l'offreur, ou si l'offreur reçoit des détenteurs potentiels des frais, des commissions ou des avantages pécuniaires ou non pécuniaires, en échange du crypto-actif. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4)."
     );
   });
 
@@ -310,7 +340,7 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
     expect(rule!.title).toBe("Livre blanc requis pour l'admission à la négociation");
     expect(rule!.verdict).toBe("applicable");
     expect(rule!.label).toBe(
-      "Admission à la négociation : livre blanc requis, quelle que soit la valeur de l'offre"
+      "Admission à la négociation annoncée, demandée ou obtenue : livre blanc requis, quelle que soit la valeur de l'offre"
     );
     expect(rule!.obligations).toEqual([
       "Être une personne morale",
@@ -319,7 +349,7 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
       "Respecter les obligations de l'art. 14",
     ]);
     expect(rule!.explanation).toBe(
-      "Pour demander l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT, l'art. 5§1 exige notamment un livre blanc, même pour une offre gratuite ou inférieure à 1 000 000 € : les exclusions des §2 et §3 de l'art. 4 ne jouent plus dans ce cas (art. 4§4). Exceptions possibles : accord écrit confiant ces obligations à l'exploitant de la plate-forme (art. 5§3), ou crypto-actif déjà admis ailleurs dans l'Union avec un livre blanc à jour (art. 5§4)."
+      "Pour demander l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT, l'art. 5§1 exige notamment un livre blanc, même pour une offre gratuite ou inférieure à 1 000 000 € : les exclusions des §2 et §3 de l'art. 4 ne jouent plus dans ce cas (art. 4§4). Le livre blanc doit être rédigé, notifié et publié avant de présenter la demande d'admission (art. 5§1 b à d). Exceptions possibles : accord écrit confiant ces obligations à l'exploitant de la plate-forme (art. 5§3), ou crypto-actif déjà admis ailleurs dans l'Union avec un livre blanc à jour (art. 5§4)."
     );
   });
 
@@ -480,7 +510,7 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
       "En cas d'annulation d'une offre au public, restituer les fonds collectés dans un délai de 25 jours calendaires (art. 14§3)",
     ]);
     expect(rule!.explanation).toBe(
-      "L'art. 14 impose ces obligations aux offreurs et aux personnes qui demandent l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT. Elles valent aussi pour une petite offre dispensée de livre blanc (art. 4§2). Elles ne s'appliquent pas à une offre exclue du titre II (offre gratuite, art. 4§3 a ; jeton utilitaire donnant accès à un bien ou service qui existe déjà, art. 4§3 c), sauf admission à la négociation (art. 4§4)."
+      "L'art. 14 impose ces obligations aux offreurs et aux personnes qui demandent l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT. Elles valent aussi pour une petite offre dispensée de livre blanc (art. 4§2). Elles ne s'appliquent pas à une offre exclue du titre II (offre gratuite, art. 4§3 a ; jeton utilitaire donnant accès à un bien ou service qui existe déjà, art. 4§3 c), sauf si l'admission à la négociation est annoncée, demandée ou obtenue (art. 4§4)."
     );
   });
 
@@ -636,6 +666,58 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
     expect(ids).toContain("classification-other-crypto-asset");
     expect(ids).not.toContain("classification-utility-exempt");
   });
+
+  // N3
+  it("N3: no free-of-charge exemption once admission is requested or announced", () => {
+    for (const field of ["admissionRequestSubmitted", "admissionIntentionAnnounced"] as const) {
+      const ids = ruleIds(
+        withAnswers({ role: { isIssuer: true }, token: { isOfferedToPublic: true, isFreeOfCharge: true, [field]: true } })
+      );
+      expect(ids, field).not.toContain("issuer-free-of-charge-exemption");
+    }
+  });
+
+  // N4
+  it("N4: no small-offer exemption once admission is requested or announced", () => {
+    for (const field of ["admissionRequestSubmitted", "admissionIntentionAnnounced"] as const) {
+      const ids = ruleIds(
+        withAnswers({
+          role: { isIssuer: true },
+          token: { isOfferedToPublic: true, offerValueEUR12m: 500_000, [field]: true },
+        })
+      );
+      expect(ids, field).not.toContain("issuer-small-offer-exemption");
+    }
+  });
+
+  // N5
+  it("N5: requires the admission white paper once admission is requested or announced", () => {
+    for (const field of ["admissionRequestSubmitted", "admissionIntentionAnnounced"] as const) {
+      const ids = ruleIds(withAnswers({ role: { isIssuer: true }, token: { [field]: true } }));
+      expect(ids, field).toContain("issuer-white-paper-admission-to-trading");
+    }
+  });
+
+  // N6
+  it("N6: applies art. 14 to a free offer with an announced admission intention", () => {
+    const answers = withAnswers({
+      role: { isIssuer: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: true, admissionIntentionAnnounced: true },
+    });
+    expect(ruleIds(answers)).toContain("issuer-general-duties");
+  });
+
+  // N7
+  it("N7: applies art. 14 to a submitted admission request without public offer", () => {
+    const answers = withAnswers({ role: { isIssuer: true }, token: { admissionRequestSubmitted: true } });
+    expect(ruleIds(answers)).toContain("issuer-general-duties");
+  });
+
+  // N8 (garde-fou)
+  it("N8: does not apply art. 14 to an announced intention alone", () => {
+    const answers = withAnswers({ role: { isIssuer: true }, token: { admissionIntentionAnnounced: true } });
+    expect(ruleIds(answers)).not.toContain("issuer-general-duties");
+  });
 });
 
 describe("evaluateQuestionnaire — CASP authorization", () => {
@@ -765,6 +847,60 @@ describe("evaluateQuestionnaire — market abuse", () => {
     );
     expect(ids).toContain("market-abuse-not-applicable");
     expect(ids).not.toContain("market-abuse-scope");
+  });
+
+  // N10
+  it("N10: applies Title VI once an admission request is submitted (art. 86§1)", () => {
+    const ids = ruleIds(withAnswers({ token: { admissionRequestSubmitted: true } }));
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        "market-abuse-scope",
+        "market-abuse-insider-dealing",
+        "market-abuse-unlawful-disclosure",
+        "market-abuse-manipulation",
+      ])
+    );
+    expect(ids).not.toContain("market-abuse-not-applicable");
+
+    const asIssuer = withAnswers({ role: { isIssuer: true }, token: { admissionRequestSubmitted: true } });
+    expect(ruleIds(asIssuer)).toContain("market-abuse-issuer-disclosure");
+  });
+
+  // N11 (garde-fou)
+  it("N11: an announced intention alone does not trigger Title VI", () => {
+    const ids = ruleIds(withAnswers({ token: { admissionIntentionAnnounced: true } }));
+    expect(ids).toContain("market-abuse-not-applicable");
+    expect(ids).not.toContain("market-abuse-scope");
+  });
+
+  // N12
+  it("N12: carries the exact Title VI texts", () => {
+    const notApplicable = evaluateQuestionnaire(withAnswers({})).find(
+      (r) => r.ruleId === "market-abuse-not-applicable"
+    );
+    expect(notApplicable).toBeDefined();
+    expect(notApplicable!.label).toBe(
+      "Jeton ni admis à la négociation, ni objet d'une demande d'admission : Titre VI non applicable"
+    );
+    expect(notApplicable!.explanation).toBe(
+      "Le régime d'abus de marché de MiCA (Titre VI) s'applique aux crypto-actifs admis à la négociation ou pour lesquels une demande d'admission à la négociation a été présentée (art. 86§1). Sans admission ni demande, ce volet ne s'applique pas encore ; une simple annonce d'intention ne suffit pas."
+    );
+
+    const results = evaluateQuestionnaire(
+      withAnswers({ role: { isIssuer: true }, token: { admissionRequestSubmitted: true } })
+    );
+    const scope = results.find((r) => r.ruleId === "market-abuse-scope");
+    expect(scope).toBeDefined();
+    expect(scope!.label).toBe("Jeton admis à la négociation ou objet d'une demande d'admission : Titre VI applicable");
+    expect(scope!.explanation).toBe(
+      "Dès qu'un crypto-actif est admis à la négociation, ou qu'une demande d'admission à la négociation a été présentée (art. 86§1), les interdictions d'abus de marché du Titre VI s'appliquent à toute personne (pas seulement à l'émetteur ou au CASP)."
+    );
+    expect(results.find((r) => r.ruleId === "market-abuse-insider-dealing")?.explanation).toBe(
+      "Toute personne disposant d'une information privilégiée sur un crypto-actif admis à la négociation, ou faisant l'objet d'une demande d'admission, est soumise à cette interdiction, qu'elle soit interne à l'émetteur ou non."
+    );
+    expect(results.find((r) => r.ruleId === "market-abuse-issuer-disclosure")?.explanation).toBe(
+      "En tant qu'émetteur d'un crypto-actif admis à la négociation, ou faisant l'objet d'une demande d'admission, une obligation de publication rapide des informations privilégiées s'ajoute aux interdictions générales de ce volet."
+    );
   });
 });
 
