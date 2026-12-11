@@ -29,7 +29,7 @@ export const tokenFieldMeta: Record<string, FieldMeta> = {
   },
   utilityGoodOrServiceOperational: {
     label: "Le bien ou service existe déjà (ou est déjà opérationnel)",
-    help: "Condition de l'exclusion du titre II pour un jeton utilitaire (art. 4§3 c). Elle tombe si le jeton est admis à la négociation (art. 4§4).",
+    help: "Condition de l'exclusion du titre II pour un jeton utilitaire (art. 4§3 c). Elle tombe si l'admission à la négociation est annoncée, demandée ou obtenue (art. 4§4).",
   },
   utilityUsableOnlyOnIssuerPlatform: {
     label: "Utilisable uniquement sur la plateforme/l'écosystème de l'émetteur",
@@ -40,6 +40,14 @@ export const tokenFieldMeta: Record<string, FieldMeta> = {
   },
   isAdmittedToTradingPlatform: {
     label: "Admis à la négociation sur une plateforme",
+  },
+  admissionRequestSubmitted: {
+    label: "Une demande d'admission à la négociation a été présentée",
+    help: "Le titre VI (abus de marché) s'applique dès la demande (art. 86§1). Un livre blanc doit être rédigé, notifié et publié avant de la présenter (art. 5§1).",
+  },
+  admissionIntentionAnnounced: {
+    label: "L'offreur a annoncé son intention de demander l'admission à la négociation",
+    help: "Une simple annonce fait tomber les exclusions des §2 et §3 de l'art. 4 (art. 4§4), mais ne déclenche pas le titre VI.",
   },
   offerValueEUR12m: {
     label: "Valeur cumulée de l'offre sur 12 mois glissants (EUR)",

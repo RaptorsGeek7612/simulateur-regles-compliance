@@ -63,7 +63,7 @@ export function MicaWizard() {
       {step === 0 && <RoleStep value={answers.role} onChange={(role) => setAnswers({ ...answers, role })} />}
       {step === 1 && <TokenStep value={answers.token} onChange={(token) => setAnswers({ ...answers, token })} />}
       {step === 2 && <CaspStep value={answers.casp} onChange={(casp) => setAnswers({ ...answers, casp })} />}
-      {step === 3 && <MarketAbuseStep tokenAdmitted={answers.token.isAdmittedToTradingPlatform} />}
+      {step === 3 && <MarketAbuseStep tokenAdmitted={answers.token.isAdmittedToTradingPlatform} admissionRequested={answers.token.admissionRequestSubmitted} />}
       {step === 4 && results && <ResultsStep results={results} moduleMap={moduleMap} />}
 
       {error && <p className="error">{error}</p>}
