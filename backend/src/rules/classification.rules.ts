@@ -99,7 +99,7 @@ export const classificationRules: Rule[] = [
         "L'exclusion tombe si l'offreur annonce son intention de demander l'admission à la négociation (art. 4§4)",
       ],
       explanation:
-        "Le jeton utilitaire donne accès à un bien ou à un service qui existe déjà ou qui est déjà opérationnel : l'art. 4§3 c) écarte tout le titre II pour cette offre, pas seulement le livre blanc. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation ». Si le bien ou le service n'existe pas encore, le jeton n'est pas exclu.",
+        "Le jeton utilitaire donne accès à un bien ou à un service qui existe déjà ou qui est déjà opérationnel : l'art. 4§3 c) écarte tout le titre II pour cette offre, pas seulement le livre blanc. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4). Si le bien ou le service n'existe pas encore, le jeton n'est pas exclu.",
     },
   },
   {
@@ -121,6 +121,8 @@ export const classificationRules: Rule[] = [
               ],
             },
             { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+            { field: "token.admissionRequestSubmitted", op: "eq", value: true },
+            { field: "token.admissionIntentionAnnounced", op: "eq", value: true },
           ],
         },
       ],

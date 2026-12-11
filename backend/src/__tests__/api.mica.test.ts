@@ -71,4 +71,39 @@ describe("POST /api/mica/evaluate", () => {
 
     expect(res.status).toBe(400);
   });
+
+  // N13
+  it("N13: passes a submitted admission request through to the rules", async () => {
+    const res = await fetch(`${server.baseUrl}/api/mica/evaluate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...EMPTY_QUESTIONNAIRE,
+        token: { ...EMPTY_QUESTIONNAIRE.token, admissionRequestSubmitted: true },
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    const ruleIds = body.results.map((r: { ruleId: string }) => r.ruleId);
+    expect(ruleIds).toContain("market-abuse-scope");
+  });
+
+  // N14 (garde-fou de compatibilité)
+  it("N14: accepts a body without the two admission fields", async () => {
+    const token: Partial<QuestionnaireAnswers["token"]> = { ...EMPTY_QUESTIONNAIRE.token };
+    delete token.admissionRequestSubmitted;
+    delete token.admissionIntentionAnnounced;
+
+    const res = await fetch(`${server.baseUrl}/api/mica/evaluate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...EMPTY_QUESTIONNAIRE, token }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    const ruleIds = body.results.map((r: { ruleId: string }) => r.ruleId);
+    expect(ruleIds).toContain("market-abuse-not-applicable");
+  });
 });

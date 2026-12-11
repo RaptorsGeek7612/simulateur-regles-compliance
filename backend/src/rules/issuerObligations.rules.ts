@@ -25,12 +25,15 @@ export const issuerObligationsRules: Rule[] = [
           any: [
             { field: "token.isOfferedToPublic", op: "eq", value: true },
             { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+            { field: "token.admissionRequestSubmitted", op: "eq", value: true },
           ],
         },
         {
           any: [
             { field: "token.isFreeOfCharge", op: "eq", value: false },
             { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+            { field: "token.admissionRequestSubmitted", op: "eq", value: true },
+            { field: "token.admissionIntentionAnnounced", op: "eq", value: true },
           ],
         },
       ],
@@ -47,7 +50,7 @@ export const issuerObligationsRules: Rule[] = [
         "En cas d'annulation d'une offre au public, restituer les fonds collectés dans un délai de 25 jours calendaires (art. 14§3)",
       ],
       explanation:
-        "L'art. 14 impose ces obligations aux offreurs et aux personnes qui demandent l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT. Elles valent aussi pour une petite offre dispensée de livre blanc (art. 4§2). Elles ne s'appliquent pas à une offre exclue du titre II (offre gratuite, art. 4§3 a ; jeton utilitaire donnant accès à un bien ou service qui existe déjà, art. 4§3 c), sauf admission à la négociation (art. 4§4).",
+        "L'art. 14 impose ces obligations aux offreurs et aux personnes qui demandent l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT. Elles valent aussi pour une petite offre dispensée de livre blanc (art. 4§2). Elles ne s'appliquent pas à une offre exclue du titre II (offre gratuite, art. 4§3 a ; jeton utilitaire donnant accès à un bien ou service qui existe déjà, art. 4§3 c), sauf si l'admission à la négociation est annoncée, demandée ou obtenue (art. 4§4).",
     },
   },
   {
@@ -129,12 +132,18 @@ export const issuerObligationsRules: Rule[] = [
       all: [
         { field: "role.isIssuer", op: "eq", value: true },
         { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
-        { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+        {
+          any: [
+            { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+            { field: "token.admissionRequestSubmitted", op: "eq", value: true },
+            { field: "token.admissionIntentionAnnounced", op: "eq", value: true },
+          ],
+        },
       ],
     },
     result: {
       verdict: "applicable",
-      label: "Admission à la négociation : livre blanc requis, quelle que soit la valeur de l'offre",
+      label: "Admission à la négociation annoncée, demandée ou obtenue : livre blanc requis, quelle que soit la valeur de l'offre",
       obligations: [
         "Être une personne morale",
         "Rédiger, notifier et publier un livre blanc sur le crypto-actif",
@@ -142,7 +151,7 @@ export const issuerObligationsRules: Rule[] = [
         "Respecter les obligations de l'art. 14",
       ],
       explanation:
-        "Pour demander l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT, l'art. 5§1 exige notamment un livre blanc, même pour une offre gratuite ou inférieure à 1 000 000 € : les exclusions des §2 et §3 de l'art. 4 ne jouent plus dans ce cas (art. 4§4). Exceptions possibles : accord écrit confiant ces obligations à l'exploitant de la plate-forme (art. 5§3), ou crypto-actif déjà admis ailleurs dans l'Union avec un livre blanc à jour (art. 5§4).",
+        "Pour demander l'admission à la négociation d'un crypto-actif autre qu'un ART ou un EMT, l'art. 5§1 exige notamment un livre blanc, même pour une offre gratuite ou inférieure à 1 000 000 € : les exclusions des §2 et §3 de l'art. 4 ne jouent plus dans ce cas (art. 4§4). Le livre blanc doit être rédigé, notifié et publié avant de présenter la demande d'admission (art. 5§1 b à d). Exceptions possibles : accord écrit confiant ces obligations à l'exploitant de la plate-forme (art. 5§3), ou crypto-actif déjà admis ailleurs dans l'Union avec un livre blanc à jour (art. 5§4).",
     },
   },
   {
@@ -158,6 +167,8 @@ export const issuerObligationsRules: Rule[] = [
         { field: "token.offerValueEUR12m", op: "lt", value: 1_000_000 },
         { field: "token.isFreeOfCharge", op: "eq", value: false },
         { field: "token.isAdmittedToTradingPlatform", op: "eq", value: false },
+        { field: "token.admissionRequestSubmitted", op: "eq", value: false },
+        { field: "token.admissionIntentionAnnounced", op: "eq", value: false },
       ],
     },
     result: {
@@ -182,6 +193,8 @@ export const issuerObligationsRules: Rule[] = [
         { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
         { field: "token.isFreeOfCharge", op: "eq", value: true },
         { field: "token.isAdmittedToTradingPlatform", op: "eq", value: false },
+        { field: "token.admissionRequestSubmitted", op: "eq", value: false },
+        { field: "token.admissionIntentionAnnounced", op: "eq", value: false },
       ],
     },
     result: {
@@ -192,7 +205,7 @@ export const issuerObligationsRules: Rule[] = [
         "L'exclusion tombe si l'offreur annonce son intention de demander l'admission à la négociation (art. 4§4)",
       ],
       explanation:
-        "Une offre réellement gratuite est exclue de tout le titre II par l'art. 4§3 a), pas seulement du livre blanc. Elle n'est pas gratuite si l'acheteur doit fournir, ou s'engager à fournir, des données personnelles à l'offreur, ou si l'offreur reçoit des détenteurs potentiels des frais, des commissions ou des avantages pécuniaires ou non pécuniaires, en échange du crypto-actif. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4) ; le questionnaire ne pose que le cas « admis à la négociation ».",
+        "Une offre réellement gratuite est exclue de tout le titre II par l'art. 4§3 a), pas seulement du livre blanc. Elle n'est pas gratuite si l'acheteur doit fournir, ou s'engager à fournir, des données personnelles à l'offreur, ou si l'offreur reçoit des détenteurs potentiels des frais, des commissions ou des avantages pécuniaires ou non pécuniaires, en échange du crypto-actif. Cette exclusion tombe si l'offreur, ou une personne agissant pour son compte, fait connaître son intention de demander l'admission à la négociation (art. 4§4).",
     },
   },
   {
