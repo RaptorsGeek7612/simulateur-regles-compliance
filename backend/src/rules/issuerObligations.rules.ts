@@ -10,6 +10,9 @@ import type { Rule } from "../engine/types.js";
  * investisseurs qualifiés (art. 4§2 c) ; le questionnaire ne les pose pas
  * encore. Le « ticket ≥ 100 000 € » relève du règlement Prospectus (UE)
  * 2017/1129, pas de MiCA.
+ * Les règles art. 5 et art. 14 visent aussi la personne qui demande l'admission
+ * (role.isOfferorOrAdmissionApplicant), dès que la demande est présentée ou
+ * l'admission obtenue.
  */
 export const issuerObligationsRules: Rule[] = [
   {
@@ -19,7 +22,22 @@ export const issuerObligationsRules: Rule[] = [
     articleRef: "Art. 14 (approximatif)",
     when: {
       all: [
-        { field: "role.isIssuer", op: "eq", value: true },
+        {
+          any: [
+            { field: "role.isIssuer", op: "eq", value: true },
+            {
+              all: [
+                { field: "role.isOfferorOrAdmissionApplicant", op: "eq", value: true },
+                {
+                  any: [
+                    { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+                    { field: "token.admissionRequestSubmitted", op: "eq", value: true },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
         { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
         {
           any: [
@@ -130,7 +148,22 @@ export const issuerObligationsRules: Rule[] = [
     articleRef: "Art. 5 (approximatif)",
     when: {
       all: [
-        { field: "role.isIssuer", op: "eq", value: true },
+        {
+          any: [
+            { field: "role.isIssuer", op: "eq", value: true },
+            {
+              all: [
+                { field: "role.isOfferorOrAdmissionApplicant", op: "eq", value: true },
+                {
+                  any: [
+                    { field: "token.isAdmittedToTradingPlatform", op: "eq", value: true },
+                    { field: "token.admissionRequestSubmitted", op: "eq", value: true },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
         { field: "derived.isOtherCryptoAsset", op: "eq", value: true },
         {
           any: [

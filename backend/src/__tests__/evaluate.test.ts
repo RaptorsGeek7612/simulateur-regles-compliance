@@ -489,6 +489,78 @@ describe("evaluateQuestionnaire — issuer obligations", () => {
     expect(ids.filter((id) => id.startsWith("issuer-"))).toEqual([]);
   });
 
+  function issuerRuleIds(answers: QuestionnaireAnswers): string[] {
+    return ruleIds(answers)
+      .filter((id) => id.startsWith("issuer-"))
+      .sort();
+  }
+
+  // S1
+  it("S1: applies art. 14 duties to an admission applicant once admitted or once the request is submitted", () => {
+    const admitted = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { isAdmittedToTradingPlatform: true },
+    });
+    expect(ruleIds(admitted)).toContain("issuer-general-duties");
+
+    const requested = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { admissionRequestSubmitted: true },
+    });
+    expect(ruleIds(requested)).toContain("issuer-general-duties");
+  });
+
+  // S2
+  it("S2: applies art. 5 white paper duties to an admission applicant once admitted or once the request is submitted", () => {
+    const admitted = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { isAdmittedToTradingPlatform: true },
+    });
+    expect(ruleIds(admitted)).toContain("issuer-white-paper-admission-to-trading");
+
+    const requested = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { admissionRequestSubmitted: true },
+    });
+    expect(ruleIds(requested)).toContain("issuer-white-paper-admission-to-trading");
+  });
+
+  // S3
+  it("S3: gives an admission applicant exactly the art. 5 and art. 14 rules among the issuer rules", () => {
+    const answers = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { admissionRequestSubmitted: true },
+    });
+    expect(issuerRuleIds(answers)).toEqual(["issuer-general-duties", "issuer-white-paper-admission-to-trading"]);
+  });
+
+  // S4 (garde-fou)
+  it("S4: gives an admission applicant no issuer rule for an announced intention alone", () => {
+    const answers = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { admissionIntentionAnnounced: true },
+    });
+    expect(issuerRuleIds(answers)).toEqual([]);
+  });
+
+  // S5 (garde-fou)
+  it("S5: gives an admission applicant no issuer rule for a paid public offer without admission or request", () => {
+    const answers = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: false, offerValueEUR12m: 1_500_000 },
+    });
+    expect(issuerRuleIds(answers)).toEqual([]);
+  });
+
+  // S6 (garde-fou)
+  it("S6: gives an admission applicant no issuer rule for an admitted EMT", () => {
+    const answers = withAnswers({
+      role: { isOfferorOrAdmissionApplicant: true },
+      token: { referencesSingleFiatCurrency: true, isAdmittedToTradingPlatform: true },
+    });
+    expect(issuerRuleIds(answers)).toEqual([]);
+  });
+
   // W1
   it("applies the exact art. 14 duties to a paid public offer of another crypto-asset", () => {
     const rule = evaluateQuestionnaire(
