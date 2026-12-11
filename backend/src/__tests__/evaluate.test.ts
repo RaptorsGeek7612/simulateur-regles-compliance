@@ -798,6 +798,101 @@ describe("evaluateQuestionnaire — CASP authorization", () => {
     const ids = ruleIds(withAnswers({ role: { isCASP: false } }));
     expect(ids.filter((id) => id.startsWith("casp-"))).toEqual([]);
   });
+
+  // P1
+  it("P1: a CASP holding a free publicly offered crypto-asset in custody gets the art. 4§5 exemption rule", () => {
+    const answers = withAnswers({
+      role: { isCASP: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: true },
+      casp: { providesCustody: true },
+    });
+    const ids = ruleIds(answers);
+    expect(ids).toContain("casp-custody-transfer-exempt-art4-5");
+    expect(ids).toContain("casp-authorization-required");
+    expect(ids).toContain("casp-custody");
+  });
+
+  // P2
+  it("P2: a CASP transferring an operational utility token offered to the public gets the art. 4§5 exemption rule", () => {
+    const answers = withAnswers({
+      role: { isCASP: true },
+      token: { isOfferedToPublic: true, isUtilityToken: true, utilityGoodOrServiceOperational: true },
+      casp: { providesTransferService: true },
+    });
+    expect(ruleIds(answers)).toContain("casp-custody-transfer-exempt-art4-5");
+  });
+
+  // P3
+  it("P3: the art. 4§5 exemption rule carries the validated texts", () => {
+    const answers = withAnswers({
+      role: { isCASP: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: true },
+      casp: { providesCustody: true },
+    });
+    const rule = evaluateQuestionnaire(answers).find((r) => r.ruleId === "casp-custody-transfer-exempt-art4-5");
+    expect(rule, "casp-custody-transfer-exempt-art4-5").toBeDefined();
+    expect(rule!.articleRef).toBe("Art. 4§5 (approximatif)");
+    expect(rule!.title).toBe("Conservation et transfert d'un crypto-actif exclu : agrément CASP non requis");
+    expect(rule!.label).toBe(
+      "Conservation ou transfert de ce crypto-actif exclu par l'art. 4§3 : pas d'agrément CASP requis pour ces services"
+    );
+    expect(rule!.verdict).toBe("not_applicable");
+    expect(rule!.obligations).toEqual([
+      "Pas d'agrément CASP (art. 59) requis pour conserver et administrer ce crypto-actif pour le compte de clients, ni pour fournir des services de transfert le concernant (art. 4§5)",
+      "La dispense tombe s'il existe une autre offre au public du même crypto-actif qui n'est pas exclue, ou si ce crypto-actif est admis à la négociation (art. 4§5)",
+      "Les autres règles CASP affichées restent valables pour vos autres services et pour les autres crypto-actifs",
+    ]);
+    expect(rule!.explanation).toBe(
+      "L'art. 4§5 dispense d'agrément CASP la conservation et l'administration pour le compte de clients, ainsi que les services de transfert, pour un crypto-actif dont l'offre au public est exclue par l'art. 4§3 (ici : offre gratuite, art. 4§3 a, ou jeton utilitaire donnant accès à un bien ou service qui existe déjà, art. 4§3 c). Le questionnaire ne demande pas s'il existe une autre offre au public non exclue du même crypto-actif : à vérifier. L'agrément d'un prestataire ne dépend pas d'un seul crypto-actif : cette dispense ne vaut que pour celui décrit ici."
+    );
+  });
+
+  // P4 (garde-fou)
+  it("P4: the art. 4§5 exemption falls once admission is announced, requested or obtained", () => {
+    const base = {
+      role: { isCASP: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: true },
+      casp: { providesCustody: true },
+    };
+    for (const field of [
+      "isAdmittedToTradingPlatform",
+      "admissionRequestSubmitted",
+      "admissionIntentionAnnounced",
+    ]) {
+      const ids = ruleIds(withAnswers({ ...base, token: { ...base.token, [field]: true } }));
+      expect(ids, field).not.toContain("casp-custody-transfer-exempt-art4-5");
+    }
+  });
+
+  // P5 (garde-fou)
+  it("P5: no art. 4§5 exemption for a paid public offer", () => {
+    const answers = withAnswers({
+      role: { isCASP: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: false },
+      casp: { providesCustody: true },
+    });
+    expect(ruleIds(answers)).not.toContain("casp-custody-transfer-exempt-art4-5");
+  });
+
+  // P6 (garde-fou)
+  it("P6: no art. 4§5 exemption when the CASP only exchanges against funds", () => {
+    const answers = withAnswers({
+      role: { isCASP: true },
+      token: { isOfferedToPublic: true, isFreeOfCharge: true },
+      casp: { providesExchangeForFunds: true },
+    });
+    expect(ruleIds(answers)).not.toContain("casp-custody-transfer-exempt-art4-5");
+  });
+
+  // P7 (garde-fou, D42)
+  it("P7: no art. 4§5 exemption when the free token is not offered to the public", () => {
+    const answers = withAnswers({
+      role: { isCASP: true },
+      token: { isOfferedToPublic: false, isFreeOfCharge: true },
+      casp: { providesCustody: true },
+    });
+    expect(ruleIds(answers)).not.toContain("casp-custody-transfer-exempt-art4-5");
+  });
 });
 
 describe("evaluateQuestionnaire — market abuse", () => {
