@@ -142,4 +142,39 @@ describe("MicaWizard", () => {
       },
     });
   }, 15_000);
+
+  it("defaults the role answers with the art. 88 admission applicant flag to false", () => {
+    expect(DEFAULT_QUESTIONNAIRE.role).toEqual({
+      isIssuer: false,
+      isCASP: false,
+      isOfferorOrAdmissionApplicant: false,
+    });
+  });
+
+  it("asks on the role step whether the user applies for admission without issuing or offering", async () => {
+    const L1 = "Vous demandez l'admission à la négociation d'un crypto-actif que vous n'émettez pas et n'offrez pas au public";
+    const H1 =
+      "Sert à l'art. 88 : la personne qui demande l'admission à la négociation doit, elle aussi, rendre publiques les informations privilégiées qui la concernent directement. Si vous émettez ou offrez le crypto-actif, la première case suffit.";
+    render(<MicaWizard />);
+
+    expect(await screen.findByRole("checkbox", { name: (name) => name.startsWith(L1) })).toBeInTheDocument();
+    expect(screen.getByText(H1)).toBeInTheDocument();
+  });
+
+  it("sends the admission applicant answer checked on the role step", async () => {
+    const L1 = "Vous demandez l'admission à la négociation d'un crypto-actif que vous n'émettez pas et n'offrez pas au public";
+    const user = userEvent.setup();
+    render(<MicaWizard />);
+
+    await user.click(await screen.findByRole("checkbox", { name: (name) => name.startsWith(L1) }));
+    await user.click(screen.getByRole("button", { name: "Suivant" })); // rôle -> token
+    await user.click(screen.getByRole("button", { name: "Suivant" })); // token -> casp
+    await user.click(screen.getByRole("button", { name: "Suivant" })); // casp -> abus de marché
+    await user.click(screen.getByRole("button", { name: "Évaluer" }));
+
+    expect(mockEvaluateQuestionnaire).toHaveBeenLastCalledWith({
+      ...DEFAULT_QUESTIONNAIRE,
+      role: { ...DEFAULT_QUESTIONNAIRE.role, isOfferorOrAdmissionApplicant: true },
+    });
+  }, 15_000);
 });

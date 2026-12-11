@@ -29,6 +29,15 @@ export function RoleStep({
           value={value.isCASP}
           onChange={(v) => onChange({ ...value, isCASP: v })}
         />
+        <BooleanField
+          meta={{
+            label:
+              "Vous demandez l'admission à la négociation d'un crypto-actif que vous n'émettez pas et n'offrez pas au public",
+            help: "Sert à l'art. 88 : la personne qui demande l'admission à la négociation doit, elle aussi, rendre publiques les informations privilégiées qui la concernent directement. Si vous émettez ou offrez le crypto-actif, la première case suffit.",
+          }}
+          value={value.isOfferorOrAdmissionApplicant}
+          onChange={(v) => onChange({ ...value, isOfferorOrAdmissionApplicant: v })}
+        />
       </div>
     </div>
   );

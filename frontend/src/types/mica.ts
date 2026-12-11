@@ -16,6 +16,7 @@ export interface QuestionnaireAnswers {
   role: {
     isIssuer: boolean;
     isCASP: boolean;
+    isOfferorOrAdmissionApplicant: boolean;
   };
   token: {
     isFinancialInstrument: boolean;
@@ -77,7 +78,7 @@ export const VERDICT_LABELS: Record<Verdict, string> = {
 
 /** Valeurs par défaut, utilisées le temps que /api/mica/questionnaire-template réponde. */
 export const DEFAULT_QUESTIONNAIRE: QuestionnaireAnswers = {
-  role: { isIssuer: false, isCASP: false },
+  role: { isIssuer: false, isCASP: false, isOfferorOrAdmissionApplicant: false },
   token: {
     isFinancialInstrument: false,
     isNFTUnique: false,
