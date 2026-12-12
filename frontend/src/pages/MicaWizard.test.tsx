@@ -154,7 +154,7 @@ describe("MicaWizard", () => {
   it("asks on the role step whether the user applies for admission without issuing or offering", async () => {
     const L1 = "Vous demandez l'admission à la négociation d'un crypto-actif que vous n'émettez pas et n'offrez pas au public";
     const H1 =
-      "Sert à l'art. 88 : la personne qui demande l'admission à la négociation doit, elle aussi, rendre publiques les informations privilégiées qui la concernent directement. Si vous émettez ou offrez le crypto-actif, la première case suffit.";
+      "Sert aux art. 5, 14 et 88 : la personne qui demande l'admission à la négociation doit notamment rédiger, notifier et publier un livre blanc (art. 5), respecter les obligations de conduite de l'art. 14 et rendre publiques les informations privilégiées qui la concernent directement (art. 88). Si vous émettez ou offrez le crypto-actif, la première case suffit.";
     render(<MicaWizard />);
 
     expect(await screen.findByRole("checkbox", { name: (name) => name.startsWith(L1) })).toBeInTheDocument();
