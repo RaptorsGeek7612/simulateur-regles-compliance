@@ -7,7 +7,7 @@
 Vérifie un security token ERC-3643 (T-REX) sous deux angles complémentaires, reliés entre eux :
 
 - **Diagnostic on-chain** : pourquoi un transfert donné passe ou échoue — pause, solde, gel, identité ONCHAINID, puis chaque module de compliance branché (`MaxHolderCountModule`, `MinimumTicketModule`, `LockupModule`, `BlackoutPeriodModule`, `ClaimRequiredModule`). Lecture seule, aucune transaction envoyée. Inclut un mode "scénario" pour rejouer un fichier de cas attendus en non-régression.
-- **Simulateur réglementaire MiCA** : à partir d'un questionnaire (rôle émetteur/CASP, caractéristiques du token, services fournis...), évalue quelles règles du règlement européen MiCA s'appliquent — classification du crypto-actif, obligations d'émetteur, agrément CASP, abus de marché. Outil pédagogique, ne remplace pas un avis juridique.
+- **Simulateur réglementaire MiCA** : à partir d'un questionnaire (rôle d'émetteur ou d'offreur, de demandeur d'admission ou de CASP, caractéristiques du token, services fournis...), évalue quelles règles du règlement européen MiCA s'appliquent — classification du crypto-actif, obligations d'émetteur, agrément CASP, abus de marché. Outil pédagogique, ne remplace pas un avis juridique.
 
 Chaque volet renvoie vers l'autre : une obligation MiCA affiche les modules on-chain qui l'implémentent techniquement, et un module bloquant un transfert affiche l'obligation MiCA qu'il traduit.
 
@@ -40,7 +40,7 @@ Détails, variables d'environnement et limites connues : voir les README de chaq
 
 ## CI
 
-`.github/workflows/ci.yml` fait tourner, à chaque push/PR sur `main` : typecheck + tests (backend), typecheck + build (frontend).
+`.github/workflows/ci.yml` fait tourner, à chaque push/PR sur `main` : typecheck + tests (backend), build + typecheck + tests (frontend).
 
 ## Limites à connaître
 
